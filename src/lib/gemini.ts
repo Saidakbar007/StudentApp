@@ -2,8 +2,33 @@ import type { GradeValue, ParsedQuickAddResult, ParsedScheduleEntry, ParsedSubje
 
 export class GeminiError extends Error {}
 
-function endpointFor(model: string, apiKey: string): string {
-  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+/** Strip a leading "models/" if present (defensive: a model name persisted with this prefix would
+ * otherwise build ".../v1beta/models/models/xxx:generateContent", which 404s exactly like a
+ * genuinely unknown model — indistinguishable to the student). */
+function normalizeModelName(model: string): string {
+  return model.trim().replace(/^models\//, '');
+}
+
+const API_VERSIONS = ['v1beta', 'v1'] as const;
+
+function endpointFor(model: string, apiKey: string, version: string): string {
+  return `https://generativelanguage.googleapis.com/${version}/models/${normalizeModelName(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+}
+
+/** Pulls Google's actual error text out of a failed response instead of hiding it behind a generic
+ * message — a 400 API_KEY_INVALID, 403 PERMISSION_DENIED, and 429 RESOURCE_EXHAUSTED all need
+ * different fixes from the student, and they should be able to tell which one they're looking at. */
+async function describeApiError(res: Response): Promise<string> {
+  const body = await res.text().catch(() => '');
+  try {
+    const parsed = JSON.parse(body) as { error?: { message?: string; status?: string } };
+    if (parsed.error?.message) {
+      return parsed.error.status ? `${parsed.error.status}: ${parsed.error.message}` : parsed.error.message;
+    }
+  } catch {
+    // body wasn't JSON — fall through to the raw text below
+  }
+  return body.trim().slice(0, 300) || `HTTP ${res.status}`;
 }
 
 /** Lower rank = tried first. Google periodically renames/retires model ids, so we probe the
@@ -27,15 +52,13 @@ export async function listGeminiModels(apiKey: string): Promise<string[]> {
     throw new GeminiError('Нет соединения с Gemini API. Проверь интернет.');
   }
   if (!res.ok) {
-    if (res.status === 400 || res.status === 403) {
-      throw new GeminiError('Ключ недействителен или отклонён Gemini. Проверь, что он скопирован полностью.');
-    }
-    throw new GeminiError(`Ошибка Gemini API (${res.status}) при получении списка моделей.`);
+    const detail = await describeApiError(res);
+    throw new GeminiError(`Не удалось получить список моделей (HTTP ${res.status}): ${detail}`);
   }
   const data = (await res.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
   const names = (data.models ?? [])
     .filter((m) => m.supportedGenerationMethods?.includes('generateContent'))
-    .map((m) => m.name.replace(/^models\//, ''));
+    .map((m) => normalizeModelName(m.name));
   return [...new Set(names)].sort((a, b) => modelRank(a) - modelRank(b) || a.localeCompare(b));
 }
 
@@ -47,19 +70,36 @@ export interface TestKeyResult {
   corrected: boolean;
 }
 
-async function pingModel(apiKey: string, model: string): Promise<Response> {
-  try {
-    return await fetch(endpointFor(model, apiKey), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: 'Ответь одним словом: ок.' }] }],
-        generationConfig: { maxOutputTokens: 10 },
-      }),
-    });
-  } catch {
-    throw new GeminiError('Нет соединения с Gemini API. Проверь интернет.');
+interface PingResult {
+  ok: boolean;
+  status: number;
+  version: string;
+  detail: () => Promise<string>;
+}
+
+/** Tries v1beta first; if that specific model 404s there, retries once under v1 before giving up —
+ * some accounts/model ids resolve under one API version but not the other. */
+async function pingModel(apiKey: string, model: string): Promise<PingResult> {
+  let last: PingResult | null = null;
+  for (const version of API_VERSIONS) {
+    let res: Response;
+    try {
+      res = await fetch(endpointFor(model, apiKey, version), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: 'Ответь одним словом: ок.' }] }],
+          generationConfig: { maxOutputTokens: 10 },
+        }),
+      });
+    } catch {
+      throw new GeminiError('Нет соединения с Gemini API. Проверь интернет.');
+    }
+    last = { ok: res.ok, status: res.status, version, detail: () => describeApiError(res) };
+    if (res.ok || res.status !== 404) return last;
+    // 404 under this version — loop around and try the next one (if any) before surfacing it.
   }
+  return last as PingResult;
 }
 
 /**
@@ -68,38 +108,42 @@ async function pingModel(apiKey: string, model: string): Promise<Response> {
  */
 export async function testGeminiKey(apiKey: string, model: string): Promise<TestKeyResult> {
   if (!apiKey.trim()) throw new GeminiError('Сначала вставь API-ключ.');
-  const res = await pingModel(apiKey, model);
+  const ping = await pingModel(apiKey, model);
+  const cleanModel = normalizeModelName(model);
 
-  if (res.ok) {
-    const models = await listGeminiModels(apiKey).catch(() => [model]);
-    return { model, models: models.length ? models : [model], corrected: false };
+  if (ping.ok) {
+    const models = await listGeminiModels(apiKey).catch(() => [cleanModel]);
+    return { model: cleanModel, models: models.length ? models : [cleanModel], corrected: false };
   }
-  if (res.status === 400 || res.status === 403) {
-    throw new GeminiError('Ключ недействителен или отклонён Gemini. Проверь, что он скопирован полностью.');
+  if (ping.status === 400 || ping.status === 403) {
+    throw new GeminiError(`Ключ отклонён Gemini (HTTP ${ping.status}): ${await ping.detail()}`);
   }
-  if (res.status === 429) {
-    throw new GeminiError('Ключ рабочий, но бесплатный лимит запросов на сегодня исчерпан.');
+  if (ping.status === 429) {
+    throw new GeminiError(`Ключ рабочий, но лимит запросов исчерпан (HTTP 429): ${await ping.detail()}`);
   }
-  if (res.status === 404) {
+  if (ping.status === 404) {
+    const firstErrorDetail = await ping.detail();
     const models = await listGeminiModels(apiKey);
     if (models.length === 0) {
-      throw new GeminiError(`Модель «${model}» не найдена, и для этого ключа не нашлось ни одной доступной модели.`);
+      throw new GeminiError(
+        `Модель «${cleanModel}» не найдена (${firstErrorDetail}), и для этого ключа не нашлось ни одной доступной модели — проверь, что для проекта включён Generative Language API.`,
+      );
     }
     const candidate = models[0];
     const retry = await pingModel(apiKey, candidate);
     if (!retry.ok) {
-      throw new GeminiError(`Модель «${model}» не найдена. Автоматически подобранная модель «${candidate}» тоже не ответила (код ${retry.status}).`);
+      throw new GeminiError(
+        `Модель «${cleanModel}» не найдена. Автоподобранная модель «${candidate}» тоже не ответила (HTTP ${retry.status}): ${await retry.detail()}`,
+      );
     }
     return { model: candidate, models, corrected: true };
   }
-  throw new GeminiError(`Ошибка Gemini API (${res.status}).`);
+  throw new GeminiError(`Ошибка Gemini API (HTTP ${ping.status}): ${await ping.detail()}`);
 }
 
-async function callGemini(apiKey: string, model: string, parts: unknown[], responseSchema: unknown): Promise<unknown> {
-  if (!apiKey) throw new GeminiError('Не задан API-ключ Gemini. Добавь его в Настройках.');
-  let res: Response;
+async function requestGenerateContent(apiKey: string, model: string, version: string, parts: unknown[], responseSchema: unknown): Promise<Response> {
   try {
-    res = await fetch(endpointFor(model, apiKey), {
+    return await fetch(endpointFor(model, apiKey, version), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -114,15 +158,28 @@ async function callGemini(apiKey: string, model: string, parts: unknown[], respo
   } catch {
     throw new GeminiError('Нет соединения с Gemini API. Проверь интернет.');
   }
+}
+
+async function callGemini(apiKey: string, model: string, parts: unknown[], responseSchema: unknown): Promise<unknown> {
+  if (!apiKey) throw new GeminiError('Не задан API-ключ Gemini. Добавь его в Настройках.');
+
+  let res = await requestGenerateContent(apiKey, model, 'v1beta', parts, responseSchema);
+  if (res.status === 404) {
+    // Same model, other API version — some ids only resolve under v1 for a given key.
+    res = await requestGenerateContent(apiKey, model, 'v1', parts, responseSchema);
+  }
   if (!res.ok) {
-    const body = await res.text().catch(() => '');
+    const detail = await describeApiError(res);
     if (res.status === 400 || res.status === 403) {
-      throw new GeminiError('Gemini отклонил запрос: проверь, что API-ключ верный и активен.');
+      throw new GeminiError(`Gemini отклонил запрос (HTTP ${res.status}): ${detail}`);
     }
     if (res.status === 429) {
-      throw new GeminiError('Превышен бесплатный лимит запросов Gemini. Попробуй позже.');
+      throw new GeminiError(`Превышен лимит запросов Gemini (HTTP 429): ${detail}`);
     }
-    throw new GeminiError(`Ошибка Gemini API (${res.status}): ${body.slice(0, 200)}`);
+    if (res.status === 404) {
+      throw new GeminiError(`Модель «${normalizeModelName(model)}» не найдена (HTTP 404): ${detail}. Открой Настройки и нажми «Проверить ключ», чтобы подобрать рабочую модель.`);
+    }
+    throw new GeminiError(`Ошибка Gemini API (HTTP ${res.status}): ${detail}`);
   }
   const data = (await res.json()) as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];

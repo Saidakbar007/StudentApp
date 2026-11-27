@@ -15,13 +15,20 @@ export function SettingsView() {
 
   const [showKey, setShowKey] = useState(false);
   const [testingKey, setTestingKey] = useState(false);
+  const [availableModels, setAvailableModels] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleTestKey = async () => {
     setTestingKey(true);
     try {
-      await testGeminiKey(settings.geminiApiKey, settings.geminiModel);
-      toast.show('Ключ рабочий! Gemini ответил успешно.', 'success');
+      const result = await testGeminiKey(settings.geminiApiKey, settings.geminiModel);
+      setAvailableModels(result.models);
+      if (result.corrected) {
+        updateSettings({ geminiModel: result.model });
+        toast.show(`Модель «${settings.geminiModel}» недоступна — переключил на «${result.model}».`, 'success');
+      } else {
+        toast.show('Ключ рабочий! Gemini ответил успешно.', 'success');
+      }
     } catch (err) {
       toast.show(err instanceof GeminiError ? err.message : 'Не удалось проверить ключ.', 'error');
     } finally {
@@ -76,7 +83,28 @@ export function SettingsView() {
             value={settings.geminiModel}
             onChange={(e) => updateSettings({ geminiModel: e.target.value.trim() })}
           />
-          <span className="text-xs text-gray-500">По умолчанию gemini-2.0-flash. Если Google переименует модель — впишите новое имя сюда.</span>
+          {availableModels.length > 0 ? (
+            <select
+              className="nb-input"
+              value={availableModels.includes(settings.geminiModel) ? settings.geminiModel : ''}
+              onChange={(e) => {
+                if (e.target.value) updateSettings({ geminiModel: e.target.value });
+              }}
+            >
+              <option value="" disabled>
+                Выбрать из доступных для этого ключа…
+              </option>
+              {availableModels.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span className="text-xs text-gray-500">
+              По умолчанию gemini-2.5-flash. Нажми «Проверить ключ» — появится список моделей, доступных именно твоему ключу.
+            </span>
+          )}
         </label>
         {!settings.geminiApiKey && (
           <p className="nb-badge border-[var(--color-red)] text-[var(--color-red)] w-fit">

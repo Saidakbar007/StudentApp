@@ -15,7 +15,7 @@ interface AppState {
   addSubject: (subject: Omit<Subject, 'id' | 'grades' | 'absences' | 'createdAt'>) => string;
   updateSubject: (id: string, patch: Partial<Subject>) => void;
   deleteSubject: (id: string) => void;
-  addGrade: (subjectId: string, value: GradeValue, note?: string) => void;
+  addGrade: (subjectId: string, value: GradeValue, note?: string) => string;
   removeGrade: (subjectId: string, gradeId: string) => void;
   setAbsences: (subjectId: string, absences: number) => void;
   toggleChecklistItem: (subjectId: string, itemId: string) => void;
@@ -24,7 +24,7 @@ interface AppState {
   findSubjectByName: (name: string) => Subject | undefined;
 
   // homework
-  addHomework: (hw: Omit<Homework, 'id' | 'createdAt' | 'done'>) => void;
+  addHomework: (hw: Omit<Homework, 'id' | 'createdAt' | 'done'>) => string;
   updateHomework: (id: string, patch: Partial<Homework>) => void;
   toggleHomeworkDone: (id: string) => void;
   deleteHomework: (id: string) => void;
@@ -46,7 +46,7 @@ interface AppState {
 
 const DEFAULT_SETTINGS: Settings = {
   geminiApiKey: '',
-  geminiModel: 'gemini-2.0-flash',
+  geminiModel: 'gemini-2.5-flash',
   voiceLang: 'ru-RU',
 };
 
@@ -78,14 +78,17 @@ export const useStore = create<AppState>()(
           schedule: state.schedule.filter((e) => e.subjectId !== id),
         })),
 
-      addGrade: (subjectId, value, note) =>
+      addGrade: (subjectId, value, note) => {
+        const id = newId();
         set((state) => ({
           subjects: state.subjects.map((s) => {
             if (s.id !== subjectId) return s;
-            const grade: Grade = { id: newId(), value, date: new Date().toISOString(), note };
+            const grade: Grade = { id, value, date: new Date().toISOString(), note };
             return { ...s, grades: [...s.grades, grade] };
           }),
-        })),
+        }));
+        return id;
+      },
 
       removeGrade: (subjectId, gradeId) =>
         set((state) => ({
@@ -131,10 +134,13 @@ export const useStore = create<AppState>()(
         );
       },
 
-      addHomework: (hw) =>
+      addHomework: (hw) => {
+        const id = newId();
         set((state) => ({
-          homework: [...state.homework, { ...hw, id: newId(), done: false, createdAt: Date.now() }],
-        })),
+          homework: [...state.homework, { ...hw, id, done: false, createdAt: Date.now() }],
+        }));
+        return id;
+      },
 
       updateHomework: (id, patch) =>
         set((state) => ({

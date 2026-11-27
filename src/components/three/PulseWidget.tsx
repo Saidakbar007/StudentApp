@@ -46,7 +46,7 @@ export function PulseWidget({ aggregate }: { aggregate: AutomatAggregate }) {
       >
         {visible ? (
           <Suspense fallback={<div className="h-full w-full animate-pulse rounded-2xl bg-[var(--color-border)]" />}>
-            <PulseOrb kind={kind} intensity={intensity} />
+            <PulseOrb kind={kind} intensity={intensity} progressPct={aggregate.overallPct} />
           </Suspense>
         ) : (
           <div className="h-full w-full rounded-2xl bg-[var(--color-border)]" />

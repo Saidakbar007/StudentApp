@@ -12,6 +12,8 @@ export function QuickAddBar() {
   const settings = useStore((s) => s.settings);
   const addGrade = useStore((s) => s.addGrade);
   const addHomework = useStore((s) => s.addHomework);
+  const removeGrade = useStore((s) => s.removeGrade);
+  const deleteHomework = useStore((s) => s.deleteHomework);
   const findSubjectByName = useStore((s) => s.findSubjectByName);
   const toast = useToast();
 
@@ -27,6 +29,12 @@ export function QuickAddBar() {
   const resetParsed = () => {
     setAiResult(null);
     setAiError(null);
+  };
+
+  const clearAll = () => {
+    setText('');
+    setInterim('');
+    resetParsed();
   };
 
   const handleAiParse = async () => {
@@ -47,26 +55,40 @@ export function QuickAddBar() {
     }
   };
 
-  const handleApply = () => {
-    let applied = 0;
-    for (const g of activeResult.grades) {
+  const applyResult = (result: ParsedQuickAddResult) => {
+    const addedGrades: { subjectId: string; gradeId: string }[] = [];
+    const addedHomeworkIds: string[] = [];
+
+    for (const g of result.grades) {
       const subject = findSubjectByName(g.subjectName);
       if (subject) {
-        addGrade(subject.id, g.value, g.note);
-        applied++;
+        const gradeId = addGrade(subject.id, g.value, g.note);
+        addedGrades.push({ subjectId: subject.id, gradeId });
       } else {
         toast.show(`Предмет «${g.subjectName}» не найден — оценка не добавлена.`, 'error');
       }
     }
-    for (const h of activeResult.homework) {
+    for (const h of result.homework) {
       const subject = findSubjectByName(h.subjectName);
-      addHomework({ subjectId: subject?.id ?? null, subjectName: subject?.name ?? h.subjectName, title: h.title, deadline: h.deadline });
-      applied++;
+      const id = addHomework({ subjectId: subject?.id ?? null, subjectName: subject?.name ?? h.subjectName, title: h.title, deadline: h.deadline });
+      addedHomeworkIds.push(id);
     }
-    if (applied > 0) toast.show(`Добавлено записей: ${applied}`, 'success');
-    setText('');
-    resetParsed();
+
+    const applied = addedGrades.length + addedHomeworkIds.length;
+    if (applied > 0) {
+      toast.show(`Добавлено записей: ${applied}`, 'success', {
+        label: 'Отменить',
+        onClick: () => {
+          for (const g of addedGrades) removeGrade(g.subjectId, g.gradeId);
+          for (const id of addedHomeworkIds) deleteHomework(id);
+          toast.show('Отменено.', 'info');
+        },
+      });
+    }
+    clearAll();
   };
+
+  const handleApply = () => applyResult(activeResult);
 
   const hasPreview = activeResult.grades.length > 0 || activeResult.homework.length > 0;
 
@@ -74,25 +96,45 @@ export function QuickAddBar() {
     <div className="nb-card flex flex-col gap-3 p-4">
       <h3 className="nb-heading text-sm text-gray-400">Быстрая запись голосом или текстом</h3>
       <div className="flex gap-2">
-        <input
-          className="nb-input"
-          value={text || interim}
-          onChange={(e) => {
-            setText(e.target.value);
-            resetParsed();
-          }}
-          placeholder='Например: "По психологии 5 и задали конспект к пятнице"'
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && hasPreview) handleApply();
-          }}
-        />
+        <div className="relative flex-1">
+          <input
+            className="nb-input pr-8"
+            value={text || interim}
+            onChange={(e) => {
+              setText(e.target.value);
+              resetParsed();
+            }}
+            placeholder='Например: "По психологии 5 и задали конспект к пятнице"'
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && hasPreview) handleApply();
+            }}
+          />
+          {(text || interim) && (
+            <button
+              type="button"
+              onClick={clearAll}
+              title="Очистить"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[var(--color-red)]"
+            >
+              ✕
+            </button>
+          )}
+        </div>
         <VoiceButton
           lang={settings.voiceLang}
+          geminiApiKey={settings.geminiApiKey}
+          geminiModel={settings.geminiModel}
+          subjectNames={subjects.map((s) => s.name)}
           onInterim={setInterim}
           onResult={(result) => {
             setText((prev) => (prev ? `${prev} ${result}` : result));
             setInterim('');
             resetParsed();
+          }}
+          onAudioParsed={(result) => {
+            setInterim('');
+            setText(result.raw ?? '');
+            setAiResult(result);
           }}
         />
       </div>
@@ -121,13 +163,7 @@ export function QuickAddBar() {
             </div>
           ))}
           <div className="flex justify-end gap-2">
-            <Button
-              className="!px-2 !py-1 text-xs"
-              onClick={() => {
-                setText('');
-                resetParsed();
-              }}
-            >
+            <Button className="!px-2 !py-1 text-xs" onClick={clearAll}>
               Отмена
             </Button>
             <Button variant="yellow" className="!px-2 !py-1 text-xs" onClick={handleApply}>

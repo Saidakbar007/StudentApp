@@ -37,7 +37,7 @@ export function readBackupFile(file: File): Promise<BackupPayload> {
           subjects: data.subjects ?? [],
           homework: data.homework ?? [],
           schedule: data.schedule ?? [],
-          settings: data.settings ?? { geminiApiKey: '', geminiModel: 'gemini-2.0-flash', voiceLang: 'ru-RU' },
+          settings: data.settings ?? { geminiApiKey: '', geminiModel: 'gemini-2.5-flash', voiceLang: 'ru-RU' },
         });
       } catch (err) {
         reject(err instanceof Error ? err : new Error('Не удалось прочитать файл бэкапа.'));

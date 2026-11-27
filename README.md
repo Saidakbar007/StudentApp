@@ -58,4 +58,4 @@ npm run preview
 
 ## Технологии
 
-React 19 + TypeScript + Vite, Zustand (persist → LocalStorage), Tailwind CSS v4, React Three Fiber + drei (3D-виджет), Web Speech API, vite-plugin-pwa, Gemini REST API (`gemini-2.0-flash`, модель можно сменить в настройках).
+React 19 + TypeScript + Vite, Zustand (persist → LocalStorage), Tailwind CSS v4, React Three Fiber + drei (3D-виджет), Web Speech API, vite-plugin-pwa, Gemini REST API (`gemini-2.5-flash`, модель можно сменить в настройках).

@@ -154,6 +154,49 @@ body {
   animation: pulse-ring 1.8s ease-out infinite;
 }
 
+/* Pulse widget bear illustration (src/components/pulse) */
+@keyframes bear-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.012);
+  }
+}
+
+@keyframes pencil-write {
+  0%,
+  100% {
+    transform: rotate(-33deg);
+  }
+  50% {
+    transform: rotate(-27deg);
+  }
+}
+
+/* Outer frame handles the hover/press reaction; the inner SVG handles the idle "breathing" loop —
+   kept on separate elements so the two don't fight over the same `transform` property. */
+.pulse-frame {
+  transition: transform 0.25s ease-out;
+  cursor: default;
+}
+.pulse-frame:hover {
+  transform: scale(1.025) rotate(-0.4deg);
+}
+.pulse-frame:active {
+  transform: scale(0.985);
+}
+
+.pulse-illustration {
+  transform-origin: 200px 220px;
+  animation: bear-breathe 4.6s ease-in-out infinite;
+}
+
+.pulse-pencil {
+  animation: pencil-write 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nb-pulse {
     animation: none;
@@ -162,5 +205,12 @@ body {
   .nb-btn:hover {
     transition: none;
     transform: none;
+  }
+  .pulse-illustration {
+    animation: none;
+  }
+  .pulse-pencil {
+    animation: none;
+    transform: rotate(-33deg);
   }
 }

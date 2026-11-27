@@ -15,10 +15,6 @@ export default defineConfig(({ command }) => {
 
   return {
     base,
-    build: {
-      // PulseOrb (three.js) is lazy-loaded and not in the critical path, so its chunk size is expected.
-      chunkSizeWarningLimit: 1000,
-    },
     plugins: [
       react(),
       tailwindcss(),

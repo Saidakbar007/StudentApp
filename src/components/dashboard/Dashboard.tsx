@@ -1,6 +1,6 @@
 import { aggregateAutomatStatus, getAutomatStatus } from '../../lib/automat';
 import { useStore } from '../../store/useStore';
-import { PulseWidget } from '../three/PulseWidget';
+import { PulseWidget } from '../pulse/PulseWidget';
 import { StatusBadge } from '../ui/Badge';
 import { QuickAddBar } from './QuickAddBar';
 import { StatsBento } from './StatsBento';

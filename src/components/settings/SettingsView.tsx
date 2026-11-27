@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { downloadBackup, readBackupFile } from '../../lib/exportImport';
+import { GeminiError, testGeminiKey } from '../../lib/gemini';
 import { useStore } from '../../store/useStore';
 import { Button } from '../ui/Button';
 import { useToast } from '../ui/toastContext';
@@ -13,7 +14,20 @@ export function SettingsView() {
   const toast = useToast();
 
   const [showKey, setShowKey] = useState(false);
+  const [testingKey, setTestingKey] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleTestKey = async () => {
+    setTestingKey(true);
+    try {
+      await testGeminiKey(settings.geminiApiKey, settings.geminiModel);
+      toast.show('Ключ рабочий! Gemini ответил успешно.', 'success');
+    } catch (err) {
+      toast.show(err instanceof GeminiError ? err.message : 'Не удалось проверить ключ.', 'error');
+    } finally {
+      setTestingKey(false);
+    }
+  };
 
   const handleImport = async (file: File) => {
     try {
@@ -52,6 +66,9 @@ export function SettingsView() {
             <Button onClick={() => setShowKey((v) => !v)}>{showKey ? 'Скрыть' : 'Показать'}</Button>
           </div>
         </label>
+        <Button variant="yellow" className="w-fit" disabled={testingKey || !settings.geminiApiKey} onClick={handleTestKey}>
+          {testingKey ? 'Проверяю…' : '✓ Проверить ключ'}
+        </Button>
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-bold text-gray-300">Модель Gemini</span>
           <input

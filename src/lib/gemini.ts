@@ -6,6 +6,36 @@ function endpointFor(model: string, apiKey: string): string {
   return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 }
 
+/** Minimal liveness check for the "Проверить ключ" button in Settings — no structured schema needed. */
+export async function testGeminiKey(apiKey: string, model: string): Promise<void> {
+  if (!apiKey.trim()) throw new GeminiError('Сначала вставь API-ключ.');
+  let res: Response;
+  try {
+    res = await fetch(endpointFor(model, apiKey), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: 'Ответь одним словом: ок.' }] }],
+        generationConfig: { maxOutputTokens: 10 },
+      }),
+    });
+  } catch {
+    throw new GeminiError('Нет соединения с Gemini API. Проверь интернет.');
+  }
+  if (!res.ok) {
+    if (res.status === 400 || res.status === 403) {
+      throw new GeminiError('Ключ недействителен или отклонён Gemini. Проверь, что он скопирован полностью.');
+    }
+    if (res.status === 404) {
+      throw new GeminiError(`Модель «${model}» не найдена. Проверь название модели в настройках.`);
+    }
+    if (res.status === 429) {
+      throw new GeminiError('Ключ рабочий, но бесплатный лимит запросов на сегодня исчерпан.');
+    }
+    throw new GeminiError(`Ошибка Gemini API (${res.status}).`);
+  }
+}
+
 async function callGemini(apiKey: string, model: string, parts: unknown[], responseSchema: unknown): Promise<unknown> {
   if (!apiKey) throw new GeminiError('Не задан API-ключ Gemini. Добавь его в Настройках.');
   let res: Response;

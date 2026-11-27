@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { DAY_LABELS } from '../../lib/days';
 import { useStore } from '../../store/useStore';
 import type { ScheduleEntry } from '../../types';
 import { Button } from '../ui/Button';
 import { ScheduleEntryForm } from './ScheduleEntryForm';
 import { SchedulePhotoModal } from './SchedulePhotoModal';
+
+// Computed once at module load (not during render), so it stays out of component purity rules.
+const TODAY_IDX = (new Date().getDay() + 6) % 7;
 
 export function ScheduleView() {
   const schedule = useStore((s) => s.schedule);
@@ -13,12 +16,6 @@ export function ScheduleView() {
   const [formOpen, setFormOpen] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
   const [defaultDay, setDefaultDay] = useState(0);
-
-  // Today's weekday is read from the real-world clock, so it belongs in an effect, not render.
-  const [todayIdx, setTodayIdx] = useState<number | null>(null);
-  useEffect(() => {
-    setTodayIdx((new Date().getDay() + 6) % 7);
-  }, []);
 
   return (
     <div className="flex flex-col gap-4">
@@ -30,7 +27,7 @@ export function ScheduleView() {
             variant="yellow"
             onClick={() => {
               setEditing(null);
-              setDefaultDay(todayIdx ?? 0);
+              setDefaultDay(TODAY_IDX);
               setFormOpen(true);
             }}
           >
@@ -43,7 +40,7 @@ export function ScheduleView() {
         {DAY_LABELS.map((label, day) => {
           const entries = schedule.filter((e) => e.day === day).sort((a, b) => a.timeStart.localeCompare(b.timeStart));
           return (
-            <div key={label} className={`nb-card flex flex-col gap-2 p-3 ${day === todayIdx ? 'border-[var(--color-yellow)]' : ''}`}>
+            <div key={label} className={`nb-card flex flex-col gap-2 p-3 ${day === TODAY_IDX ? 'border-[var(--color-yellow)]' : ''}`}>
               <h3 className="nb-heading text-xs text-gray-400">{label}</h3>
               {entries.length === 0 ? (
                 <p className="text-xs text-gray-500">Пар нет</p>

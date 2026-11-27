@@ -63,6 +63,7 @@ export function ScheduleView() {
                         {[e.type, e.room && `ауд. ${e.room}`].filter(Boolean).join(' · ')}
                       </span>
                     )}
+                    {e.note && <span className="text-gray-500 italic">{e.note}</span>}
                     <span
                       role="button"
                       tabIndex={0}

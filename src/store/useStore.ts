@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { createSeedSubjects } from '../data/seed';
+import { createSeedSchedule, createSeedSubjects } from '../data/seed';
 import { newId } from '../lib/id';
 import type { BackupPayload } from '../lib/exportImport';
 import type { ChecklistItem, Grade, GradeValue, Homework, ScheduleEntry, Settings, Subject } from '../types';
@@ -52,10 +52,12 @@ const DEFAULT_SETTINGS: Settings = {
 
 export const useStore = create<AppState>()(
   persist(
-    (set, get) => ({
-      subjects: createSeedSubjects(),
+    (set, get) => {
+      const seedSubjects = createSeedSubjects();
+      return {
+      subjects: seedSubjects,
       homework: [],
-      schedule: [],
+      schedule: createSeedSchedule(seedSubjects),
       settings: DEFAULT_SETTINGS,
 
       addSubject: (subject) => {
@@ -194,14 +196,17 @@ export const useStore = create<AppState>()(
           settings: { ...DEFAULT_SETTINGS, ...payload.settings },
         }),
 
-      resetAll: () =>
+      resetAll: () => {
+        const freshSubjects = createSeedSubjects();
         set({
-          subjects: createSeedSubjects(),
+          subjects: freshSubjects,
           homework: [],
-          schedule: [],
+          schedule: createSeedSchedule(freshSubjects),
           settings: DEFAULT_SETTINGS,
-        }),
-    }),
+        });
+      },
+      };
+    },
     {
       name: 'avtomat-tracker-storage',
       version: 1,

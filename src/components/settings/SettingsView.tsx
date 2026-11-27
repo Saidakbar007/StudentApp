@@ -44,11 +44,11 @@ export function SettingsView() {
       <h2 className="nb-heading text-xl">Настройки</h2>
 
       <div className="nb-card flex flex-col gap-3 p-4">
-        <h3 className="nb-heading text-sm text-[var(--color-yellow)]">Gemini API (бесплатный ИИ-парсинг)</h3>
+        <h3 className="nb-heading text-sm text-[var(--color-accent)]">Gemini API (бесплатный ИИ-парсинг)</h3>
         <p className="text-sm text-gray-400">
           Нужен бесплатный ключ Google AI Studio, чтобы распознавать фото расписания/заметок и точнее разбирать голосовой/текстовый ввод.
           Получить ключ: откройте{' '}
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="underline text-[var(--color-yellow)]">
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="underline text-[var(--color-accent)]">
             aistudio.google.com/apikey
           </a>{' '}
           → «Create API key» → скопируйте и вставьте сюда. Ключ хранится только в вашем браузере.
@@ -86,7 +86,7 @@ export function SettingsView() {
       </div>
 
       <div className="nb-card flex flex-col gap-3 p-4">
-        <h3 className="nb-heading text-sm text-[var(--color-yellow)]">Голосовой ввод</h3>
+        <h3 className="nb-heading text-sm text-[var(--color-accent)]">Голосовой ввод</h3>
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-bold text-gray-300">Язык распознавания</span>
           <input
@@ -98,7 +98,7 @@ export function SettingsView() {
       </div>
 
       <div className="nb-card flex flex-col gap-3 p-4">
-        <h3 className="nb-heading text-sm text-[var(--color-yellow)]">Данные</h3>
+        <h3 className="nb-heading text-sm text-[var(--color-accent)]">Данные</h3>
         <p className="text-sm text-gray-400">Все данные хранятся локально в этом браузере. Сделай бэкап перед очисткой кэша или переходом на другое устройство.</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="green" onClick={() => downloadBackup(exportState())}>

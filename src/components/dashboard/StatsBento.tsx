@@ -10,7 +10,7 @@ export function StatsBento({ aggregate }: { aggregate: AutomatAggregate }) {
     { label: 'Автоматы закрыты', value: `${aggregate.closed}/${aggregate.total}`, color: 'var(--color-green)' },
     { label: 'В процессе', value: aggregate.progress, color: 'var(--color-yellow)' },
     { label: 'В зоне риска', value: aggregate.risk, color: 'var(--color-red)' },
-    { label: 'Активных ДЗ', value: pendingHomework, color: '#f2f2f5' },
+    { label: 'Активных ДЗ', value: pendingHomework, color: 'var(--color-accent-lavender)' },
     { label: 'Просрочено ДЗ', value: overdueHomework, color: 'var(--color-red)' },
   ];
 
@@ -18,10 +18,10 @@ export function StatsBento({ aggregate }: { aggregate: AutomatAggregate }) {
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
       {tiles.map((t) => (
         <div key={t.label} className="nb-card flex flex-col items-center justify-center gap-1 p-3 text-center">
-          <span className="text-2xl font-black" style={{ color: t.color }}>
+          <span className="nb-heading text-2xl" style={{ color: t.color }}>
             {t.value}
           </span>
-          <span className="text-[11px] uppercase text-gray-400">{t.label}</span>
+          <span className="text-[11px] text-gray-400">{t.label}</span>
         </div>
       ))}
     </div>

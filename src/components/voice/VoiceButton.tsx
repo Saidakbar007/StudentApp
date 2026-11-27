@@ -23,7 +23,7 @@ export function VoiceButton({ lang, onResult, onInterim }: Props) {
         type="button"
         disabled
         title="Голосовой ввод не поддерживается этим браузером"
-        className="nb-btn !px-3 !py-2 opacity-40"
+        className="nb-btn !h-11 !w-11 !rounded-full !p-0 opacity-40"
       >
         🎙️
       </button>
@@ -35,7 +35,7 @@ export function VoiceButton({ lang, onResult, onInterim }: Props) {
       <button
         type="button"
         onClick={listening ? stop : start}
-        className={`nb-btn !px-3 !py-2 text-base ${listening ? 'nb-btn-red nb-pulse' : 'nb-btn-yellow'}`}
+        className={`nb-btn !h-11 !w-11 !rounded-full !p-0 text-base ${listening ? 'nb-btn-red nb-pulse' : 'nb-btn-yellow'}`}
         aria-pressed={listening}
         title={listening ? 'Остановить запись' : 'Голосовой ввод (ru-RU)'}
       >

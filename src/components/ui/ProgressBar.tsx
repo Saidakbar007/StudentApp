@@ -4,14 +4,14 @@ const colorByKind: Record<AutomatStatusKind, string> = {
   closed: 'var(--color-green)',
   progress: 'var(--color-yellow)',
   risk: 'var(--color-red)',
-  unclear: '#808088',
+  unclear: '#9b95ab',
 };
 
 export function ProgressBar({ pct, kind }: { pct: number; kind: AutomatStatusKind }) {
   return (
-    <div className="h-3 w-full border-2 border-[var(--color-border)] bg-[var(--color-bg)]">
+    <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--color-card-solid)]">
       <div
-        className="h-full transition-all duration-500"
+        className="h-full rounded-full transition-all duration-500 ease-out"
         style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: colorByKind[kind] }}
       />
     </div>

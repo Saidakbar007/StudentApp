@@ -10,7 +10,7 @@ import { useToast } from '../ui/toastContext';
 const GRADE_COLORS: Record<GradeValue, string> = {
   5: 'var(--color-green)',
   4: 'var(--color-yellow)',
-  3: '#ff9f0a',
+  3: 'var(--color-accent-peach)',
   2: 'var(--color-red)',
 };
 
@@ -44,7 +44,7 @@ export function SubjectCard({ subject, onEdit }: { subject: Subject; onEdit: (s:
                   type="checkbox"
                   checked={item.done}
                   onChange={() => toggleChecklistItem(subject.id, item.id)}
-                  className="h-4 w-4 accent-[var(--color-yellow)]"
+                  className="h-4 w-4 accent-[var(--color-accent)]"
                 />
                 <span className={item.done ? 'text-gray-500 line-through' : ''}>{item.label}</span>
               </label>
@@ -60,7 +60,7 @@ export function SubjectCard({ subject, onEdit }: { subject: Subject; onEdit: (s:
               key={g.id}
               onClick={() => removeGrade(subject.id, g.id)}
               title="Удалить оценку"
-              className="flex h-7 w-7 items-center justify-center border-2 border-[var(--color-border)] text-xs font-bold"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card-solid)] text-xs font-semibold"
               style={{ color: GRADE_COLORS[g.value] }}
             >
               {g.value}

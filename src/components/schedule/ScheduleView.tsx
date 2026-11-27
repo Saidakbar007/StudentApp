@@ -40,7 +40,7 @@ export function ScheduleView() {
         {DAY_LABELS.map((label, day) => {
           const entries = schedule.filter((e) => e.day === day).sort((a, b) => a.timeStart.localeCompare(b.timeStart));
           return (
-            <div key={label} className={`nb-card flex flex-col gap-2 p-3 ${day === TODAY_IDX ? 'border-[var(--color-yellow)]' : ''}`}>
+            <div key={label} className={`nb-card flex flex-col gap-2 p-3 ${day === TODAY_IDX ? 'border-[var(--color-accent)]' : ''}`}>
               <h3 className="nb-heading text-xs text-gray-400">{label}</h3>
               {entries.length === 0 ? (
                 <p className="text-xs text-gray-500">Пар нет</p>
@@ -54,7 +54,7 @@ export function ScheduleView() {
                     }}
                     className="nb-card-flat flex flex-col items-start gap-0.5 p-2 text-left text-xs"
                   >
-                    <span className="font-bold text-[var(--color-yellow)]">
+                    <span className="font-semibold text-[var(--color-accent)]">
                       {e.timeStart}–{e.timeEnd}
                     </span>
                     <span className="font-semibold">{e.subjectName}</span>
@@ -83,7 +83,7 @@ export function ScheduleView() {
                   setDefaultDay(day);
                   setFormOpen(true);
                 }}
-                className="text-xs text-gray-500 hover:text-[var(--color-yellow)]"
+                className="text-xs text-gray-500 hover:text-[var(--color-accent)]"
               >
                 + пара
               </button>

@@ -31,8 +31,8 @@ export default defineConfig(({ command }) => {
           short_name: 'Автомат',
           lang: 'ru',
           description: 'Трекер успеваемости, ДЗ и расписания для студента',
-          theme_color: '#0E0E10',
-          background_color: '#0E0E10',
+          theme_color: '#121016',
+          background_color: '#121016',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: base,
@@ -49,6 +49,22 @@ export default defineConfig(({ command }) => {
             {
               urlPattern: ({ url }) => url.origin.includes('generativelanguage.googleapis.com'),
               handler: 'NetworkOnly',
+            },
+            {
+              // Varela Round + Nunito (soft-theme headings/body) — cache so the theme still
+              // renders correctly offline after the first successful load.
+              urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com',
+              handler: 'StaleWhileRevalidate',
+              options: { cacheName: 'google-fonts-stylesheets' },
+            },
+            {
+              urlPattern: ({ url }) => url.origin === 'https://fonts.gstatic.com',
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-webfonts',
+                expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
             },
           ],
         },

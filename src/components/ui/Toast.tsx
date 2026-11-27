@@ -8,7 +8,7 @@ interface ToastItem {
 }
 
 const kindClass: Record<ToastKind, string> = {
-  info: 'border-[var(--color-yellow)] text-[var(--color-yellow)]',
+  info: 'border-[var(--color-accent)] text-[var(--color-accent)]',
   success: 'border-[var(--color-green)] text-[var(--color-green)]',
   error: 'border-[var(--color-red)] text-[var(--color-red)]',
 };
@@ -31,7 +31,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-[90vw] sm:max-w-sm">
         {items.map((item) => (
-          <div key={item.id} className={`nb-card-flat border-[3px] ${kindClass[item.kind]} bg-[var(--color-card)] px-4 py-3 text-sm font-semibold`}>
+          <div key={item.id} className={`nb-card-flat border ${kindClass[item.kind]} px-4 py-3 text-sm font-semibold shadow-xl`}>
             {item.message}
           </div>
         ))}

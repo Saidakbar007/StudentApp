@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { AutomatAggregate } from '../../lib/automat';
 import type { AutomatStatusKind } from '../../types';
+import { statusGlowColor } from './statusColors';
 
 const PulseOrb = lazy(() => import('./PulseOrb'));
 
@@ -37,16 +38,21 @@ export function PulseWidget({ aggregate }: { aggregate: AutomatAggregate }) {
         <h3 className="nb-heading text-sm text-gray-400">Пульс автомата</h3>
         <span className="text-xs text-gray-500">{aggregate.closed}/{aggregate.total} закрыто</span>
       </div>
-      <div className="h-40 w-full">
+      <div
+        className="relative h-48 w-full overflow-hidden rounded-2xl transition-colors duration-700"
+        style={{
+          background: `radial-gradient(circle at 50% 48%, ${statusGlowColor[kind]}3d 0%, ${statusGlowColor[kind]}14 38%, transparent 70%)`,
+        }}
+      >
         {visible ? (
-          <Suspense fallback={<div className="h-full w-full animate-pulse bg-[var(--color-border)]" />}>
+          <Suspense fallback={<div className="h-full w-full animate-pulse rounded-2xl bg-[var(--color-border)]" />}>
             <PulseOrb kind={kind} intensity={intensity} />
           </Suspense>
         ) : (
-          <div className="h-full w-full bg-[var(--color-border)]" />
+          <div className="h-full w-full rounded-2xl bg-[var(--color-border)]" />
         )}
       </div>
-      <p className="text-center text-sm font-bold" style={{ color: kindTextColor(kind) }}>
+      <p className="text-center text-sm font-semibold" style={{ color: kindTextColor(kind) }}>
         {labelByKind[kind]}
       </p>
     </div>
@@ -62,6 +68,6 @@ function kindTextColor(kind: AutomatStatusKind): string {
     case 'progress':
       return 'var(--color-yellow)';
     default:
-      return '#a0a0a8';
+      return '#9b95ab';
   }
 }

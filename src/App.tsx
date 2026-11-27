@@ -12,13 +12,13 @@ function AppContent() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-bg)]">
-      <header className="border-b-[3px] border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3 sm:hidden">
-        <h1 className="nb-heading text-lg text-[var(--color-yellow)]">Автомат.Трекер</h1>
+      <header className="border-b border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3 backdrop-blur-xl sm:hidden">
+        <h1 className="nb-heading text-lg text-[var(--color-accent)]">✨ Автомат.Трекер</h1>
       </header>
 
-      <div className="hidden border-b-[3px] border-[var(--color-border)] bg-[var(--color-card)] sm:block">
+      <div className="hidden border-b border-[var(--color-border)] bg-[var(--color-card)] backdrop-blur-xl sm:block">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <h1 className="nb-heading text-xl text-[var(--color-yellow)]">⚡ Автомат.Трекер</h1>
+          <h1 className="nb-heading text-xl text-[var(--color-accent)]">✨ Автомат.Трекер</h1>
           <NavBar active={tab} onChange={setTab} />
         </div>
       </div>

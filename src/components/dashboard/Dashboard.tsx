@@ -33,7 +33,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: 'subjects' | 'home
         <div className="nb-card flex flex-col gap-2 p-4">
           <div className="flex items-center justify-between">
             <h3 className="nb-heading text-sm text-gray-400">Предметы в зоне риска</h3>
-            <button onClick={() => onNavigate('subjects')} className="text-xs text-[var(--color-yellow)]">
+            <button onClick={() => onNavigate('subjects')} className="text-xs text-[var(--color-accent)]">
               все предметы →
             </button>
           </div>
@@ -55,7 +55,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: 'subjects' | 'home
         <div className="nb-card flex flex-col gap-2 p-4">
           <div className="flex items-center justify-between">
             <h3 className="nb-heading text-sm text-gray-400">Ближайшие ДЗ</h3>
-            <button onClick={() => onNavigate('homework')} className="text-xs text-[var(--color-yellow)]">
+            <button onClick={() => onNavigate('homework')} className="text-xs text-[var(--color-accent)]">
               все ДЗ →
             </button>
           </div>

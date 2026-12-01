@@ -5,7 +5,8 @@ import { HomeworkView } from './components/homework/HomeworkView';
 import { BottomNav } from './components/layout/BottomNav';
 import { Sidebar } from './components/layout/Sidebar';
 import { TABS, type TabKey } from './components/layout/nav';
-import { BearAvatar } from './components/pulse/BearAvatar';
+import { GirlAvatar } from './components/mascot/GirlAvatar';
+import { GlobalReactionSticker } from './components/mascot/GlobalReactionSticker';
 import { ScheduleView } from './components/schedule/ScheduleView';
 import { SettingsView } from './components/settings/SettingsView';
 import { SubjectsView } from './components/subjects/SubjectsView';
@@ -27,7 +28,7 @@ function AppContent() {
         >
           <header className="flex items-center justify-between gap-3 lg:hidden">
             <div className="flex items-center gap-2">
-              <BearAvatar size={28} />
+              <GirlAvatar size={28} />
               <h1 className="nb-heading text-lg text-[var(--color-accent)]">Автомат.Трекер</h1>
             </div>
           </header>
@@ -57,6 +58,7 @@ function AppContent() {
       </div>
 
       <BottomNav active={tab} onChange={setTab} />
+      <GlobalReactionSticker />
     </div>
   );
 }

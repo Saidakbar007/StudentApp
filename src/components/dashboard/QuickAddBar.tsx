@@ -4,6 +4,8 @@ import { GeminiError, parseQuickAddText } from '../../lib/gemini';
 import { parseQuickAddLocal } from '../../lib/localParser';
 import { useStore } from '../../store/useStore';
 import type { ParsedQuickAddResult } from '../../types';
+import { REACTION_DURATION_MS } from '../mascot/emotions';
+import { Sticker } from '../mascot/Sticker';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { GRADE_META } from '../ui/statusMeta';
@@ -25,6 +27,8 @@ export function QuickAddBar() {
   const [aiResult, setAiResult] = useState<ParsedQuickAddResult | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [confused, setConfused] = useState(false);
+  const [inputFocused, setInputFocused] = useState(false);
 
   const localResult = useMemo(() => parseQuickAddLocal(text, subjects), [text, subjects]);
   const activeResult = aiResult ?? localResult;
@@ -51,6 +55,10 @@ export function QuickAddBar() {
     try {
       const result = await parseQuickAddText(text, subjects.map((s) => s.name), settings.geminiApiKey, settings.geminiModel);
       setAiResult(result);
+      if (result.grades.length === 0 && result.homework.length === 0) {
+        setConfused(true);
+        setTimeout(() => setConfused(false), REACTION_DURATION_MS);
+      }
     } catch (err) {
       setAiError(err instanceof GeminiError ? err.message : 'Не удалось обратиться к Gemini.');
     } finally {
@@ -97,11 +105,20 @@ export function QuickAddBar() {
 
   return (
     <div id="quick-add" className="nb-card flex flex-col gap-3 p-4 scroll-mt-4">
-      <div className="flex items-center gap-2">
-        <span className="icon-tile icon-tile-sm" style={{ background: 'var(--tint-violet)', color: 'var(--color-accent)' }}>
-          <Icon name="sparkle" size={14} />
-        </span>
-        <h3 className="nb-heading text-sm text-[var(--color-ink)]">Быстрая запись голосом или текстом</h3>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="icon-tile icon-tile-sm" style={{ background: 'var(--tint-violet)', color: 'var(--color-accent)' }}>
+            <Icon name="sparkle" size={14} />
+          </span>
+          <h3 className="nb-heading text-sm text-[var(--color-ink)]">Быстрая запись голосом или текстом</h3>
+        </div>
+        <AnimatePresence mode="wait">
+          {confused ? (
+            <Sticker key="confused" pose="confused" size={56} captionPosition="none" />
+          ) : (
+            inputFocused && !text && !interim && <Sticker key="question" pose="question" size={56} captionPosition="none" />
+          )}
+        </AnimatePresence>
       </div>
       <div className="flex gap-2">
         <div className="relative flex-1">
@@ -113,6 +130,8 @@ export function QuickAddBar() {
               setText(e.target.value);
               resetParsed();
             }}
+            onFocus={() => setInputFocused(true)}
+            onBlur={() => setInputFocused(false)}
             placeholder='Например: «По психологии 5 и задали конспект к пятнице»'
             onKeyDown={(e) => {
               if (e.key === 'Enter' && hasPreview) handleApply();

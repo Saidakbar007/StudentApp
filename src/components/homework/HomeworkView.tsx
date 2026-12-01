@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../store/useStore';
 import type { Homework } from '../../types';
+import { REACTION_DURATION_MS } from '../mascot/emotions';
+import { Sticker } from '../mascot/Sticker';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { HomeworkForm } from './HomeworkForm';
@@ -22,6 +24,21 @@ export function HomeworkView() {
   const deleteHomework = useStore((s) => s.deleteHomework);
   const [editing, setEditing] = useState<Homework | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [noteSaved, setNoteSaved] = useState(false);
+  const initializedNotes = useRef(false);
+  const prevNotesCount = useRef(0);
+
+  useEffect(() => {
+    const notesCount = homework.filter((h) => h.note).length;
+    if (initializedNotes.current && notesCount > prevNotesCount.current) {
+      setNoteSaved(true);
+      const t = setTimeout(() => setNoteSaved(false), REACTION_DURATION_MS);
+      prevNotesCount.current = notesCount;
+      return () => clearTimeout(t);
+    }
+    initializedNotes.current = true;
+    prevNotesCount.current = notesCount;
+  }, [homework]);
 
   const sorted = [...homework].sort((a, b) => {
     if (a.done !== b.done) return a.done ? 1 : -1;
@@ -34,7 +51,10 @@ export function HomeworkView() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="nb-heading text-xl text-[var(--color-ink)]">Домашние задания</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="nb-heading text-xl text-[var(--color-ink)]">Домашние задания</h2>
+          <AnimatePresence>{noteSaved && <Sticker key="love" pose="love" size={56} captionPosition="none" />}</AnimatePresence>
+        </div>
         <Button
           variant="yellow"
           onClick={() => {
@@ -49,9 +69,7 @@ export function HomeworkView() {
 
       {sorted.length === 0 ? (
         <div className="nb-card flex flex-col items-center gap-3 p-10 text-center">
-          <span className="icon-tile icon-tile-lg" style={{ background: 'var(--tint-peach)', color: 'var(--color-amber)' }}>
-            <Icon name="homework" size={24} />
-          </span>
+          <Sticker pose="kiss" size={110} />
           <p className="max-w-xs font-semibold text-[var(--color-ink-soft)]">Пока нет домашних заданий — добавь вручную или через голос/текст на главной.</p>
         </div>
       ) : (

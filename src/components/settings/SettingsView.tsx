@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { downloadBackup, readBackupFile } from '../../lib/exportImport';
 import { GeminiError, testGeminiKey } from '../../lib/gemini';
 import { useStore } from '../../store/useStore';
+import { Sticker } from '../mascot/Sticker';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { useToast } from '../ui/toastContext';
@@ -171,8 +172,11 @@ export function SettingsView() {
         </div>
       </div>
 
-      <div className="nb-card p-4 text-xs font-semibold text-[var(--color-ink-faint)]">
-        Автомат.Трекер — локальное PWA-приложение. Данные не отправляются на сервер, кроме явного запроса к Gemini API при распознавании фото/текста.
+      <div className="nb-card flex items-center gap-3 p-4">
+        <Sticker pose="laugh" size={56} captionPosition="none" className="shrink-0" />
+        <p className="text-xs font-semibold text-[var(--color-ink-faint)]">
+          Автомат.Трекер — локальное PWA-приложение. Данные не отправляются на сервер, кроме явного запроса к Gemini API при распознавании фото/текста.
+        </p>
       </div>
     </div>
   );

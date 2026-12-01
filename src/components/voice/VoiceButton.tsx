@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useVoiceCapture } from '../../lib/speech';
+import { useMascotSignals } from '../../store/useMascotSignals';
 import type { ParsedQuickAddResult } from '../../types';
 import { Icon } from '../ui/Icon';
 
@@ -26,6 +27,11 @@ export function VoiceButton({ lang, geminiApiKey, geminiModel, subjectNames, onR
   useEffect(() => {
     onInterim?.(interim);
   }, [interim, onInterim]);
+
+  const flagError = useMascotSignals((s) => s.flagError);
+  useEffect(() => {
+    if (status === 'error') flagError();
+  }, [status, flagError]);
 
   if (status === 'unsupported') {
     return (

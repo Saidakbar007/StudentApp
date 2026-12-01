@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useState, type ReactNode } from 'react';
+import { useMascotSignals } from '../../store/useMascotSignals';
 import { Icon, type IconName } from './Icon';
 import { ToastContext, type ToastAction, type ToastKind } from './toastContext';
 
@@ -26,19 +27,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setItems((prev) => prev.filter((i) => i.id !== id));
   }, []);
 
+  const flagMascotError = useMascotSignals((s) => s.flagError);
+
   const show = useCallback(
     (message: string, kind: ToastKind = 'info', action?: ToastAction) => {
       const id = nextId++;
       setItems((prev) => [...prev, { id, message, kind, action }]);
+      if (kind === 'error') flagMascotError();
       setTimeout(() => dismiss(id), action ? 7000 : 4000);
     },
-    [dismiss],
+    [dismiss, flagMascotError],
   );
 
   return (
     <ToastContext.Provider value={{ show }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-[90vw] sm:max-w-sm">
+      <div className="fixed bottom-24 right-3 z-[100] flex flex-col gap-2 max-w-[90vw] sm:max-w-sm lg:bottom-4 lg:right-4">
         <AnimatePresence>
           {items.map((item) => {
             const style = kindStyle[item.kind];

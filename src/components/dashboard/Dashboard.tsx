@@ -1,7 +1,8 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { aggregateAutomatStatus } from '../../lib/automat';
 import { useStore } from '../../store/useStore';
 import type { TabKey } from '../layout/nav';
+import { Sticker } from '../mascot/Sticker';
 import { Icon } from '../ui/Icon';
 import { SubjectsBarChart } from './charts/BarChart';
 import { DonutChart } from './charts/DonutChart';
@@ -9,6 +10,16 @@ import { Hero } from './Hero';
 import { QuickAddBar } from './QuickAddBar';
 import { StatsBento } from './StatsBento';
 import { TodaySchedule } from './TodaySchedule';
+
+const SOON_DAYS = 2;
+
+function isDueSoon(deadline: string | undefined): boolean {
+  if (!deadline) return false;
+  const due = new Date(deadline);
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() + SOON_DAYS);
+  return due <= cutoff;
+}
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 14 },
@@ -72,6 +83,9 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: TabKey) => void })
               <Icon name="chevronRight" size={14} />
             </button>
           </div>
+          <AnimatePresence>
+            {isDueSoon(upcomingHomework[0]?.deadline) && <Sticker pose="remind" size={64} captionPosition="top" className="self-start" />}
+          </AnimatePresence>
           {upcomingHomework.length === 0 ? (
             <p className="text-sm font-semibold text-[var(--color-ink-soft)]">Нет активных домашних заданий.</p>
           ) : (

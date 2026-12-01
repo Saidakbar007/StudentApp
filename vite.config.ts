@@ -40,7 +40,7 @@ export default defineConfig(({ command }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2}'],
           // Without this, a newly-activated service worker only ever takes over tabs opened AFTER
           // it activates — an already-open tab keeps its OLD controller forever, so main.tsx's
           // 'controllerchange' auto-reload listener never fires and a deployed fix never reaches

@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { timeOfDayGreeting } from '../../lib/greeting';
-import { BearAvatar } from '../pulse/BearAvatar';
+import { GirlAvatar } from '../mascot/GirlAvatar';
 import { Icon } from '../ui/Icon';
 import { TABS, type TabKey } from './nav';
 
@@ -11,8 +11,8 @@ export function Sidebar({ active, onChange }: { active: TabKey; onChange: (tab: 
       style={{ background: 'var(--color-lavender)' }}
     >
       <div className="flex items-center gap-3 rounded-[22px] p-3" style={{ background: 'rgba(255,255,255,0.35)' }}>
-        <span className="flex h-12 w-12 items-center justify-center rounded-full" style={{ background: 'var(--color-card)', boxShadow: 'var(--elev-raised)' }}>
-          <BearAvatar size={40} />
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full" style={{ background: 'var(--color-card)', boxShadow: 'var(--elev-raised)' }}>
+          <GirlAvatar size={36} />
         </span>
         <div className="min-w-0">
           <p className="truncate text-sm font-bold text-[var(--color-ink)]">{timeOfDayGreeting()}!</p>

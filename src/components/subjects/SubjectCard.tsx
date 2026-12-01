@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { getAutomatStatus } from '../../lib/automat';
 import { useStore } from '../../store/useStore';
 import type { GradeValue, Subject } from '../../types';
+import type { MascotEmotion } from '../mascot/emotions';
+import { Sticker } from '../mascot/Sticker';
 import { StatusBadge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
@@ -10,7 +12,15 @@ import { ProgressBar } from '../ui/ProgressBar';
 import { GRADE_META } from '../ui/statusMeta';
 import { useToast } from '../ui/toastContext';
 
-export function SubjectCard({ subject, onEdit }: { subject: Subject; onEdit: (s: Subject) => void }) {
+interface Props {
+  subject: Subject;
+  onEdit: (s: Subject) => void;
+  /** At most one card on the whole Subjects screen gets 'cool-class', at most one gets 'cry' —
+   * picked by the parent so the screen never clutters with a sticker on every card. */
+  sticker?: MascotEmotion | null;
+}
+
+export function SubjectCard({ subject, onEdit, sticker }: Props) {
   const addGrade = useStore((s) => s.addGrade);
   const removeGrade = useStore((s) => s.removeGrade);
   const deleteSubject = useStore((s) => s.deleteSubject);
@@ -24,7 +34,8 @@ export function SubjectCard({ subject, onEdit }: { subject: Subject; onEdit: (s:
   return (
     <motion.div layout className="nb-card flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-2">
-        <h3 className="nb-heading text-base leading-tight text-[var(--color-ink)]">{subject.name}</h3>
+        <h3 className="nb-heading min-w-0 flex-1 text-base leading-tight text-[var(--color-ink)]">{subject.name}</h3>
+        {sticker && <Sticker pose={sticker} size={40} captionPosition="none" className="shrink-0" />}
         <StatusBadge kind={status.kind}>
           {status.kind === 'closed' ? 'закрыт' : status.kind === 'risk' ? 'риск' : status.kind === 'unclear' ? 'уточнить' : 'идёт'}
         </StatusBadge>

@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
 import { aggregateAutomatStatus } from '../../lib/automat';
 import { timeOfDayGreeting } from '../../lib/greeting';
+import { useMinuteTick } from '../../lib/useMinuteTick';
 import { useStore } from '../../store/useStore';
-import { BearNotebook } from '../pulse/BearNotebook';
+import type { MascotEmotion } from '../mascot/emotions';
+import { Sticker } from '../mascot/Sticker';
 import { Icon } from '../ui/Icon';
 
 const TODAY_IDX = (new Date().getDay() + 6) % 7;
@@ -33,27 +35,24 @@ function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+/** At most one hero sticker at a time: bedtime beats the morning greeting beats a progress brag. */
+function heroSticker(hour: number, overallPct: number, hasSubjects: boolean): MascotEmotion | null {
+  if (hour >= 22 || hour < 6) return 'goodnight';
+  if (hour < 11) return 'morning';
+  if (hasSubjects && overallPct >= 70) return 'sunglasses';
+  return null;
+}
+
 export function Hero() {
   const subjects = useStore((s) => s.subjects);
   const homework = useStore((s) => s.homework);
   const schedule = useStore((s) => s.schedule);
+  useMinuteTick();
 
   const aggregate = aggregateAutomatStatus(subjects);
   const todayPairs = schedule.filter((e) => e.day === TODAY_IDX).length;
   const pendingHw = homework.filter((h) => !h.done).length;
-
-  const [celebrate, setCelebrate] = useState(false);
-  const totalRecords = subjects.reduce((sum, s) => sum + s.grades.length, 0) + homework.length;
-  const prevTotalRef = useRef(totalRecords);
-  useEffect(() => {
-    if (totalRecords > prevTotalRef.current) {
-      setCelebrate(true);
-      const t = setTimeout(() => setCelebrate(false), 900);
-      prevTotalRef.current = totalRecords;
-      return () => clearTimeout(t);
-    }
-    prevTotalRef.current = totalRecords;
-  }, [totalRecords]);
+  const sticker = heroSticker(new Date().getHours(), aggregate.overallPct, aggregate.total > 0);
 
   const handleQuickAdd = () => {
     const el = document.getElementById('quick-add');
@@ -76,9 +75,7 @@ export function Hero() {
       />
 
       <div className="relative flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:text-left">
-        <div className="h-28 w-28 shrink-0 sm:h-36 sm:w-36">
-          <BearNotebook celebrate={celebrate} />
-        </div>
+        <AnimatePresence mode="wait">{sticker && <Sticker key={sticker} pose={sticker} size={92} className="shrink-0" />}</AnimatePresence>
         <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
           <h2 className="nb-heading text-xl text-[var(--color-ink)] sm:text-2xl">{timeOfDayGreeting()}!</h2>
           <p className="text-sm font-semibold text-[var(--color-ink-soft)] sm:text-base">

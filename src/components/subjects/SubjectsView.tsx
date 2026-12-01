@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { useState } from 'react';
+import { getAutomatStatus } from '../../lib/automat';
 import { useStore } from '../../store/useStore';
 import type { Subject } from '../../types';
 import { Button } from '../ui/Button';
@@ -13,6 +14,14 @@ export function SubjectsView() {
   const [editing, setEditing] = useState<Subject | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
+
+  // At most one "doing great" and one "at risk" sticker across the whole grid — never one per
+  // card, which would clutter the screen and violate the "max 2 stickers at once" rule.
+  const coolClassId = subjects.find((s) => {
+    const status = getAutomatStatus(s);
+    return status.kind === 'closed' || (status.kind === 'progress' && status.progressPct >= 75);
+  })?.id;
+  const cryId = subjects.find((s) => getAutomatStatus(s).kind === 'risk' && s.id !== coolClassId)?.id;
 
   return (
     <div className="flex flex-col gap-4">
@@ -60,6 +69,7 @@ export function SubjectsView() {
             <motion.div key={s.id} variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }} transition={{ duration: 0.3 }}>
               <SubjectCard
                 subject={s}
+                sticker={s.id === coolClassId ? 'cool-class' : s.id === cryId ? 'cry' : null}
                 onEdit={(subject) => {
                   setEditing(subject);
                   setFormOpen(true);

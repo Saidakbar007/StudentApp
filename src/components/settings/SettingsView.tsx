@@ -3,7 +3,19 @@ import { downloadBackup, readBackupFile } from '../../lib/exportImport';
 import { GeminiError, testGeminiKey } from '../../lib/gemini';
 import { useStore } from '../../store/useStore';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 import { useToast } from '../ui/toastContext';
+
+function SectionHeader({ icon, tint, color, title }: { icon: 'key' | 'mic' | 'settings'; tint: string; color: string; title: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="icon-tile icon-tile-sm" style={{ background: tint, color }}>
+        <Icon name={icon} size={14} />
+      </span>
+      <h3 className="nb-heading text-sm text-[var(--color-ink)]">{title}</h3>
+    </div>
+  );
+}
 
 export function SettingsView() {
   const settings = useStore((s) => s.settings);
@@ -48,20 +60,20 @@ export function SettingsView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="nb-heading text-xl">Настройки</h2>
+      <h2 className="nb-heading text-xl text-[var(--color-ink)]">Настройки</h2>
 
       <div className="nb-card flex flex-col gap-3 p-4">
-        <h3 className="nb-heading text-sm text-[var(--color-accent)]">Gemini API (бесплатный ИИ-парсинг)</h3>
-        <p className="text-sm text-gray-400">
+        <SectionHeader icon="key" tint="var(--tint-violet)" color="var(--color-accent)" title="Gemini API (бесплатный ИИ-парсинг)" />
+        <p className="text-sm font-semibold text-[var(--color-ink-soft)]">
           Нужен бесплатный ключ Google AI Studio, чтобы распознавать фото расписания/заметок и точнее разбирать голосовой/текстовый ввод.
           Получить ключ: откройте{' '}
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="underline text-[var(--color-accent)]">
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="font-bold text-[var(--color-accent)] underline">
             aistudio.google.com/apikey
           </a>{' '}
           → «Create API key» → скопируйте и вставьте сюда. Ключ хранится только в вашем браузере.
         </p>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold text-gray-300">API-ключ</span>
+          <span className="font-bold text-[var(--color-ink-soft)]">API-ключ</span>
           <div className="flex gap-2">
             <input
               type={showKey ? 'text' : 'password'}
@@ -70,19 +82,18 @@ export function SettingsView() {
               onChange={(e) => updateSettings({ geminiApiKey: e.target.value.trim() })}
               placeholder="AIza…"
             />
-            <Button onClick={() => setShowKey((v) => !v)}>{showKey ? 'Скрыть' : 'Показать'}</Button>
+            <Button onClick={() => setShowKey((v) => !v)} className="!px-3">
+              <Icon name={showKey ? 'eyeOff' : 'eye'} size={16} />
+            </Button>
           </div>
         </label>
         <Button variant="yellow" className="w-fit" disabled={testingKey || !settings.geminiApiKey} onClick={handleTestKey}>
-          {testingKey ? 'Проверяю…' : '✓ Проверить ключ'}
+          <Icon name="check" size={16} />
+          {testingKey ? 'Проверяю…' : 'Проверить ключ'}
         </Button>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold text-gray-300">Модель Gemini</span>
-          <input
-            className="nb-input"
-            value={settings.geminiModel}
-            onChange={(e) => updateSettings({ geminiModel: e.target.value.trim() })}
-          />
+          <span className="font-bold text-[var(--color-ink-soft)]">Модель Gemini</span>
+          <input className="nb-input" value={settings.geminiModel} onChange={(e) => updateSettings({ geminiModel: e.target.value.trim() })} />
           {availableModels.length > 0 ? (
             <select
               className="nb-input"
@@ -101,38 +112,39 @@ export function SettingsView() {
               ))}
             </select>
           ) : (
-            <span className="text-xs text-gray-500">
+            <span className="text-xs font-semibold text-[var(--color-ink-faint)]">
               По умолчанию gemini-2.5-flash. Нажми «Проверить ключ» — появится список моделей, доступных именно твоему ключу.
             </span>
           )}
         </label>
         {!settings.geminiApiKey && (
-          <p className="nb-badge border-[var(--color-red)] text-[var(--color-red)] w-fit">
+          <p className="nb-badge w-fit" style={{ color: 'var(--color-danger)' }}>
+            <Icon name="warning" size={14} />
             Без ключа фото не распознаются — работает только локальный текстовый парсер
           </p>
         )}
       </div>
 
       <div className="nb-card flex flex-col gap-3 p-4">
-        <h3 className="nb-heading text-sm text-[var(--color-accent)]">Голосовой ввод</h3>
+        <SectionHeader icon="mic" tint="var(--tint-sky)" color="var(--color-accent)" title="Голосовой ввод" />
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold text-gray-300">Язык распознавания</span>
-          <input
-            className="nb-input"
-            value={settings.voiceLang}
-            onChange={(e) => updateSettings({ voiceLang: e.target.value.trim() || 'ru-RU' })}
-          />
+          <span className="font-bold text-[var(--color-ink-soft)]">Язык распознавания</span>
+          <input className="nb-input" value={settings.voiceLang} onChange={(e) => updateSettings({ voiceLang: e.target.value.trim() || 'ru-RU' })} />
         </label>
       </div>
 
       <div className="nb-card flex flex-col gap-3 p-4">
-        <h3 className="nb-heading text-sm text-[var(--color-accent)]">Данные</h3>
-        <p className="text-sm text-gray-400">Все данные хранятся локально в этом браузере. Сделай бэкап перед очисткой кэша или переходом на другое устройство.</p>
+        <SectionHeader icon="settings" tint="var(--tint-peach)" color="var(--color-amber)" title="Данные" />
+        <p className="text-sm font-semibold text-[var(--color-ink-soft)]">Все данные хранятся локально в этом браузере. Сделай бэкап перед очисткой кэша или переходом на другое устройство.</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="green" onClick={() => downloadBackup(exportState())}>
-            ⬇ Экспорт в JSON
+            <Icon name="download" size={16} />
+            Экспорт в JSON
           </Button>
-          <Button onClick={() => fileInputRef.current?.click()}>⬆ Импорт из JSON</Button>
+          <Button onClick={() => fileInputRef.current?.click()}>
+            <Icon name="upload" size={16} />
+            Импорт из JSON
+          </Button>
           <input
             ref={fileInputRef}
             type="file"
@@ -153,12 +165,13 @@ export function SettingsView() {
               }
             }}
           >
-            ⟲ Сбросить всё
+            <Icon name="reset" size={16} />
+            Сбросить всё
           </Button>
         </div>
       </div>
 
-      <div className="nb-card p-4 text-xs text-gray-500">
+      <div className="nb-card p-4 text-xs font-semibold text-[var(--color-ink-faint)]">
         Автомат.Трекер — локальное PWA-приложение. Данные не отправляются на сервер, кроме явного запроса к Gemini API при распознавании фото/текста.
       </div>
     </div>

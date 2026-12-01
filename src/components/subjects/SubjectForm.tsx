@@ -3,6 +3,7 @@ import { newId } from '../../lib/id';
 import { useStore } from '../../store/useStore';
 import type { ChecklistItem, GoalType, Subject } from '../../types';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 
 interface Props {
@@ -50,12 +51,12 @@ export function SubjectForm({ onClose, subject }: Props) {
     <Modal open onClose={onClose} title={subject ? 'Изменить предмет' : 'Новый предмет'}>
       <div className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold text-gray-300">Название предмета</span>
+          <span className="font-bold text-[var(--color-ink-soft)]">Название предмета</span>
           <input className="nb-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Например, Социология" />
         </label>
 
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold text-gray-300">Условие автомата</span>
+          <span className="font-bold text-[var(--color-ink-soft)]">Условие автомата</span>
           <select className="nb-input" value={goalType} onChange={(e) => setGoalType(e.target.value as GoalType)}>
             {Object.entries(GOAL_LABELS).map(([key, label]) => (
               <option key={key} value={key}>
@@ -67,7 +68,7 @@ export function SubjectForm({ onClose, subject }: Props) {
 
         {goalType === 'count' && (
           <label className="flex flex-col gap-1 text-sm">
-            <span className="font-bold text-gray-300">Сколько оценок нужно для автомата</span>
+            <span className="font-bold text-[var(--color-ink-soft)]">Сколько оценок нужно для автомата</span>
             <input
               type="number"
               min={1}
@@ -81,7 +82,7 @@ export function SubjectForm({ onClose, subject }: Props) {
         {goalType === 'average' && (
           <div className="flex gap-3">
             <label className="flex flex-1 flex-col gap-1 text-sm">
-              <span className="font-bold text-gray-300">Мин. средний балл</span>
+              <span className="font-bold text-[var(--color-ink-soft)]">Мин. средний балл</span>
               <input
                 type="number"
                 step={0.1}
@@ -93,7 +94,7 @@ export function SubjectForm({ onClose, subject }: Props) {
               />
             </label>
             <label className="flex flex-1 flex-col gap-1 text-sm">
-              <span className="font-bold text-gray-300">Мин. кол-во оценок</span>
+              <span className="font-bold text-[var(--color-ink-soft)]">Мин. кол-во оценок</span>
               <input
                 type="number"
                 min={1}
@@ -107,15 +108,15 @@ export function SubjectForm({ onClose, subject }: Props) {
 
         {goalType === 'checklist' && (
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-bold text-gray-300">Особые условия</span>
+            <span className="text-sm font-bold text-[var(--color-ink-soft)]">Особые условия</span>
             {checklist.map((item) => (
               <div key={item.id} className="flex items-center gap-2">
-                <span className="flex-1 text-sm">{item.label}</span>
+                <span className="flex-1 text-sm font-semibold text-[var(--color-ink)]">{item.label}</span>
                 <button
-                  className="nb-btn !px-2 !py-1 text-xs"
+                  className="nb-btn !h-8 !w-8 !rounded-full !p-0"
                   onClick={() => setChecklist((prev) => prev.filter((i) => i.id !== item.id))}
                 >
-                  ✕
+                  <Icon name="close" size={14} />
                 </button>
               </div>
             ))}
@@ -139,14 +140,14 @@ export function SubjectForm({ onClose, subject }: Props) {
                   setNewItemLabel('');
                 }}
               >
-                +
+                <Icon name="plus" size={16} />
               </Button>
             </div>
           </div>
         )}
 
         {goalType === 'unclear' && (
-          <p className="text-sm text-gray-400">
+          <p className="text-sm font-semibold text-[var(--color-ink-soft)]">
             Статус будет отмечен как «уточнить у преподавателя», пока ты не укажешь точные условия.
           </p>
         )}

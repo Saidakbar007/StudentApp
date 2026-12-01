@@ -49,7 +49,7 @@ export function ScheduleEntryForm({ onClose, entry, defaultDay = 0 }: Props) {
     <Modal open onClose={onClose} title={entry ? 'Изменить пару' : 'Новая пара'}>
       <div className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold text-gray-300">День недели</span>
+          <span className="font-bold text-[var(--color-ink-soft)]">День недели</span>
           <select className="nb-input" value={day} onChange={(e) => setDay(Number(e.target.value))}>
             {DAY_LABELS.map((label, idx) => (
               <option key={label} value={idx}>
@@ -60,16 +60,16 @@ export function ScheduleEntryForm({ onClose, entry, defaultDay = 0 }: Props) {
         </label>
         <div className="flex gap-3">
           <label className="flex flex-1 flex-col gap-1 text-sm">
-            <span className="font-bold text-gray-300">Начало</span>
+            <span className="font-bold text-[var(--color-ink-soft)]">Начало</span>
             <input type="time" className="nb-input" value={timeStart} onChange={(e) => setTimeStart(e.target.value)} />
           </label>
           <label className="flex flex-1 flex-col gap-1 text-sm">
-            <span className="font-bold text-gray-300">Конец</span>
+            <span className="font-bold text-[var(--color-ink-soft)]">Конец</span>
             <input type="time" className="nb-input" value={timeEnd} onChange={(e) => setTimeEnd(e.target.value)} />
           </label>
         </div>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold text-gray-300">Предмет</span>
+          <span className="font-bold text-[var(--color-ink-soft)]">Предмет</span>
           <input
             className="nb-input"
             list="subject-names"
@@ -85,16 +85,16 @@ export function ScheduleEntryForm({ onClose, entry, defaultDay = 0 }: Props) {
         </label>
         <div className="flex gap-3">
           <label className="flex flex-1 flex-col gap-1 text-sm">
-            <span className="font-bold text-gray-300">Тип</span>
+            <span className="font-bold text-[var(--color-ink-soft)]">Тип</span>
             <input className="nb-input" value={type} onChange={(e) => setType(e.target.value)} placeholder="Лекция / практика" />
           </label>
           <label className="flex flex-1 flex-col gap-1 text-sm">
-            <span className="font-bold text-gray-300">Аудитория</span>
+            <span className="font-bold text-[var(--color-ink-soft)]">Аудитория</span>
             <input className="nb-input" value={room} onChange={(e) => setRoom(e.target.value)} />
           </label>
         </div>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold text-gray-300">Заметка</span>
+          <span className="font-bold text-[var(--color-ink-soft)]">Заметка</span>
           <input className="nb-input" value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
         <div className="mt-2 flex justify-end gap-2">

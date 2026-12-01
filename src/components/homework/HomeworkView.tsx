@@ -1,7 +1,9 @@
+import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { useStore } from '../../store/useStore';
 import type { Homework } from '../../types';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 import { HomeworkForm } from './HomeworkForm';
 
 function isOverdue(hw: Homework): boolean {
@@ -32,7 +34,7 @@ export function HomeworkView() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="nb-heading text-xl">Домашние задания</h2>
+        <h2 className="nb-heading text-xl text-[var(--color-ink)]">Домашние задания</h2>
         <Button
           variant="yellow"
           onClick={() => {
@@ -40,54 +42,72 @@ export function HomeworkView() {
             setFormOpen(true);
           }}
         >
-          + Добавить ДЗ
+          <Icon name="plus" size={16} />
+          Добавить ДЗ
         </Button>
       </div>
 
       {sorted.length === 0 ? (
-        <div className="nb-card p-8 text-center text-gray-400">Пока нет домашних заданий — добавь вручную или через голос/текст на главной.</div>
+        <div className="nb-card flex flex-col items-center gap-3 p-10 text-center">
+          <span className="icon-tile icon-tile-lg" style={{ background: 'var(--tint-peach)', color: 'var(--color-amber)' }}>
+            <Icon name="homework" size={24} />
+          </span>
+          <p className="max-w-xs font-semibold text-[var(--color-ink-soft)]">Пока нет домашних заданий — добавь вручную или через голос/текст на главной.</p>
+        </div>
       ) : (
         <div className="flex flex-col gap-2">
-          {sorted.map((hw) => {
-            const overdue = isOverdue(hw);
-            return (
-              <div
-                key={hw.id}
-                className={`nb-card-flat flex items-center gap-3 p-3 ${overdue ? 'border-[var(--color-red)]' : ''} ${hw.done ? 'opacity-50' : ''}`}
-              >
-                <input
-                  type="checkbox"
-                  checked={hw.done}
-                  onChange={() => toggleHomeworkDone(hw.id)}
-                  className="h-5 w-5 flex-shrink-0 accent-[var(--color-green)]"
-                />
-                <div className="flex-1">
-                  <p className={`text-sm font-semibold ${hw.done ? 'line-through' : ''}`}>{hw.title}</p>
-                  <p className="text-xs text-gray-400">
-                    {hw.subjectName ?? 'Без предмета'}
-                    {hw.deadline && (
-                      <span className={overdue ? 'ml-2 font-bold text-[var(--color-red)]' : 'ml-2'}>
-                        до {formatDate(hw.deadline)}
-                        {overdue ? ' (просрочено)' : ''}
-                      </span>
-                    )}
-                  </p>
-                </div>
-                <Button
-                  className="!px-2 !py-1 text-xs"
-                  onClick={() => {
-                    setEditing(hw);
-                    setFormOpen(true);
+          <AnimatePresence initial={false}>
+            {sorted.map((hw) => {
+              const overdue = isOverdue(hw);
+              return (
+                <motion.div
+                  key={hw.id}
+                  layout
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="nb-card-flat flex items-center gap-3 p-3"
+                  style={{
+                    boxShadow: overdue ? '0 0 0 2px var(--color-danger), var(--elev-flat)' : undefined,
+                    opacity: hw.done ? 0.55 : 1,
                   }}
                 >
-                  ✎
-                </Button>
-                <Button variant="red" className="!px-2 !py-1 text-xs" onClick={() => deleteHomework(hw.id)}>
-                  ✕
-                </Button>
-              </div>
-            );
-          })}
+                  <input
+                    type="checkbox"
+                    checked={hw.done}
+                    onChange={() => toggleHomeworkDone(hw.id)}
+                    className="h-5 w-5 flex-shrink-0 accent-[var(--color-success)]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className={`truncate text-sm font-bold text-[var(--color-ink)] ${hw.done ? 'line-through' : ''}`}>{hw.title}</p>
+                    <p className="truncate text-xs font-semibold text-[var(--color-ink-soft)]">
+                      {hw.subjectName ?? 'Без предмета'}
+                      {hw.deadline && (
+                        <span className={overdue ? 'ml-2 font-extrabold text-[var(--color-danger)]' : 'ml-2'}>
+                          до {formatDate(hw.deadline)}
+                          {overdue ? ' (просрочено)' : ''}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  <button
+                    className="nb-btn !h-8 !w-8 !rounded-full !p-0 shrink-0"
+                    onClick={() => {
+                      setEditing(hw);
+                      setFormOpen(true);
+                    }}
+                    aria-label="Изменить"
+                  >
+                    <Icon name="edit" size={14} />
+                  </button>
+                  <button className="nb-btn nb-btn-red !h-8 !w-8 !rounded-full !p-0 shrink-0" onClick={() => deleteHomework(hw.id)} aria-label="Удалить">
+                    <Icon name="close" size={14} />
+                  </button>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
         </div>
       )}
 

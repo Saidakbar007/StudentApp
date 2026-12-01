@@ -4,6 +4,7 @@ import { GeminiError, parseScheduleImage } from '../../lib/gemini';
 import { useStore } from '../../store/useStore';
 import type { ParsedScheduleEntry } from '../../types';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 import { useToast } from '../ui/toastContext';
 
@@ -92,50 +93,40 @@ export function SchedulePhotoModal({ open, onClose }: { open: boolean; onClose: 
       wide
     >
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-gray-400">
+        <p className="text-sm font-semibold text-[var(--color-ink-soft)]">
           Загрузи фото или скриншот таблицы расписания — ИИ распознает пары. Перед сохранением можно проверить и исправить каждую строку.
         </p>
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="nb-input"
-        />
-        {error && <p className="text-sm font-semibold text-[var(--color-red)]">{error}</p>}
+        <input type="file" accept="image/*" capture="environment" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="nb-input" />
+        {error && (
+          <p className="flex items-center gap-1.5 text-sm font-bold text-[var(--color-danger)]">
+            <Icon name="warning" size={16} />
+            {error}
+          </p>
+        )}
 
         {rows.length > 0 && (
           <div className="flex flex-col gap-2 overflow-x-auto">
             {rows.map((row, idx) => (
-              <div key={idx} className="nb-card-flat flex flex-wrap items-center gap-2 p-2 text-xs">
-                <select className="nb-input !w-auto !py-1" value={row.day} onChange={(e) => updateRow(idx, { day: Number(e.target.value) })}>
+              <div key={idx} className="flex flex-wrap items-center gap-2 rounded-[14px] p-2 text-xs" style={{ background: 'var(--color-card-inset)' }}>
+                <select className="nb-input !w-auto !py-1.5" value={row.day} onChange={(e) => updateRow(idx, { day: Number(e.target.value) })}>
                   {DAY_LABELS.map((label, i) => (
                     <option key={label} value={i}>
                       {label.slice(0, 3)}
                     </option>
                   ))}
                 </select>
+                <input className="nb-input !w-20 !py-1.5" value={row.timeStart} onChange={(e) => updateRow(idx, { timeStart: e.target.value })} />
+                <span className="font-bold text-[var(--color-ink-soft)]">–</span>
+                <input className="nb-input !w-20 !py-1.5" value={row.timeEnd} onChange={(e) => updateRow(idx, { timeEnd: e.target.value })} />
                 <input
-                  className="nb-input !w-20 !py-1"
-                  value={row.timeStart}
-                  onChange={(e) => updateRow(idx, { timeStart: e.target.value })}
-                />
-                <span>–</span>
-                <input className="nb-input !w-20 !py-1" value={row.timeEnd} onChange={(e) => updateRow(idx, { timeEnd: e.target.value })} />
-                <input
-                  className="nb-input !w-40 !py-1"
+                  className="nb-input !w-40 !py-1.5"
                   value={row.subject}
                   onChange={(e) => updateRow(idx, { subject: e.target.value })}
                   placeholder="Предмет"
                 />
-                <input
-                  className="nb-input !w-24 !py-1"
-                  value={row.room ?? ''}
-                  onChange={(e) => updateRow(idx, { room: e.target.value })}
-                  placeholder="Ауд."
-                />
-                <button className="nb-btn !px-2 !py-1" onClick={() => removeRow(idx)}>
-                  ✕
+                <input className="nb-input !w-24 !py-1.5" value={row.room ?? ''} onChange={(e) => updateRow(idx, { room: e.target.value })} placeholder="Ауд." />
+                <button className="nb-btn !h-8 !w-8 !rounded-full !p-0" onClick={() => removeRow(idx)} aria-label="Удалить строку">
+                  <Icon name="close" size={13} />
                 </button>
               </div>
             ))}
@@ -143,7 +134,14 @@ export function SchedulePhotoModal({ open, onClose }: { open: boolean; onClose: 
         )}
 
         <div className="mt-2 flex justify-end gap-2">
-          <Button onClick={() => { reset(); onClose(); }}>Отмена</Button>
+          <Button
+            onClick={() => {
+              reset();
+              onClose();
+            }}
+          >
+            Отмена
+          </Button>
           {rows.length === 0 ? (
             <Button variant="yellow" disabled={!file || loading} onClick={handleAnalyze}>
               {loading ? 'Распознаю…' : 'Распознать'}

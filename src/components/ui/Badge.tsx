@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import type { AutomatStatusKind } from '../../types';
-
-const kindStyle: Record<AutomatStatusKind, string> = {
-  closed: 'text-[var(--color-green)] border-[var(--color-green)]',
-  progress: 'text-[var(--color-yellow)] border-[var(--color-yellow)]',
-  risk: 'text-[var(--color-red)] border-[var(--color-red)]',
-  unclear: 'text-gray-300 border-gray-500',
-};
+import { Icon } from './Icon';
+import { STATUS_META } from './statusMeta';
 
 export function StatusBadge({ kind, children }: { kind: AutomatStatusKind; children: ReactNode }) {
-  return <span className={`nb-badge ${kindStyle[kind]}`}>{children}</span>;
+  const meta = STATUS_META[kind];
+  return (
+    <span className="nb-badge" style={{ color: meta.color }}>
+      <Icon name={meta.icon} size={14} strokeWidth={2.2} />
+      {children}
+    </span>
+  );
 }

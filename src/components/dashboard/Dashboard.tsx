@@ -1,76 +1,93 @@
-import { aggregateAutomatStatus, getAutomatStatus } from '../../lib/automat';
+import { motion, useReducedMotion } from 'motion/react';
+import { aggregateAutomatStatus } from '../../lib/automat';
 import { useStore } from '../../store/useStore';
-import { PulseWidget } from '../pulse/PulseWidget';
-import { StatusBadge } from '../ui/Badge';
+import type { TabKey } from '../layout/nav';
+import { Icon } from '../ui/Icon';
+import { SubjectsBarChart } from './charts/BarChart';
+import { DonutChart } from './charts/DonutChart';
+import { Hero } from './Hero';
 import { QuickAddBar } from './QuickAddBar';
 import { StatsBento } from './StatsBento';
+import { TodaySchedule } from './TodaySchedule';
 
-export function Dashboard({ onNavigate }: { onNavigate: (tab: 'subjects' | 'homework') => void }) {
+const sectionVariants = {
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0 },
+};
+
+export function Dashboard({ onNavigate }: { onNavigate: (tab: TabKey) => void }) {
   const subjects = useStore((s) => s.subjects);
   const homework = useStore((s) => s.homework);
+  const reduceMotion = useReducedMotion();
 
   const aggregate = aggregateAutomatStatus(subjects);
-  const riskSubjects = subjects.filter((s) => getAutomatStatus(s).kind === 'risk');
   const upcomingHomework = [...homework]
     .filter((h) => !h.done)
     .sort((a, b) => (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999'))
     .slice(0, 5);
 
   return (
-    <div className="flex flex-col gap-4">
-      <QuickAddBar />
+    <motion.div
+      className="flex flex-col gap-4"
+      initial="hidden"
+      animate="show"
+      variants={{ show: { transition: { staggerChildren: reduceMotion ? 0 : 0.08 } } }}
+    >
+      <motion.div variants={sectionVariants} transition={{ duration: 0.35 }}>
+        <Hero />
+      </motion.div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-1">
-          <PulseWidget aggregate={aggregate} />
-        </div>
-        <div className="flex flex-col gap-3 lg:col-span-2">
-          <StatsBento aggregate={aggregate} />
-        </div>
-      </div>
+      <motion.div variants={sectionVariants} transition={{ duration: 0.35 }}>
+        <QuickAddBar />
+      </motion.div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="nb-card flex flex-col gap-2 p-4">
-          <div className="flex items-center justify-between">
-            <h3 className="nb-heading text-sm text-gray-400">Предметы в зоне риска</h3>
-            <button onClick={() => onNavigate('subjects')} className="text-xs text-[var(--color-accent)]">
-              все предметы →
-            </button>
-          </div>
-          {riskSubjects.length === 0 ? (
-            <p className="text-sm text-gray-500">Рисковых предметов нет. Так держать!</p>
-          ) : (
-            riskSubjects.map((s) => {
-              const status = getAutomatStatus(s);
-              return (
-                <div key={s.id} className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] py-1 text-sm">
-                  <span>{s.name}</span>
-                  <StatusBadge kind={status.kind}>риск</StatusBadge>
-                </div>
-              );
-            })
-          )}
+      <motion.div variants={sectionVariants} transition={{ duration: 0.35 }}>
+        <StatsBento aggregate={aggregate} />
+      </motion.div>
+
+      <motion.div variants={sectionVariants} transition={{ duration: 0.35 }} className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="nb-card flex flex-col gap-3 p-4">
+          <h3 className="nb-heading text-sm text-[var(--color-ink)]">Прогресс по предметам</h3>
+          <SubjectsBarChart subjects={subjects} />
         </div>
+        <div className="nb-card flex flex-col gap-3 p-4">
+          <h3 className="nb-heading text-sm text-[var(--color-ink)]">Статусы автоматов</h3>
+          <DonutChart aggregate={aggregate} />
+        </div>
+      </motion.div>
+
+      <motion.div variants={sectionVariants} transition={{ duration: 0.35 }} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <TodaySchedule />
 
         <div className="nb-card flex flex-col gap-2 p-4">
           <div className="flex items-center justify-between">
-            <h3 className="nb-heading text-sm text-gray-400">Ближайшие ДЗ</h3>
-            <button onClick={() => onNavigate('homework')} className="text-xs text-[var(--color-accent)]">
-              все ДЗ →
+            <div className="flex items-center gap-2">
+              <span className="icon-tile icon-tile-sm" style={{ background: 'var(--tint-peach)', color: 'var(--color-amber)' }}>
+                <Icon name="homework" size={14} />
+              </span>
+              <h3 className="nb-heading text-sm text-[var(--color-ink)]">Ближайшие ДЗ</h3>
+            </div>
+            <button onClick={() => onNavigate('homework')} className="flex items-center gap-0.5 text-xs font-bold text-[var(--color-accent)]">
+              все ДЗ
+              <Icon name="chevronRight" size={14} />
             </button>
           </div>
           {upcomingHomework.length === 0 ? (
-            <p className="text-sm text-gray-500">Нет активных домашних заданий.</p>
+            <p className="text-sm font-semibold text-[var(--color-ink-soft)]">Нет активных домашних заданий.</p>
           ) : (
-            upcomingHomework.map((h) => (
-              <div key={h.id} className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] py-1 text-sm">
-                <span>{h.title}</span>
-                <span className="text-xs text-gray-400">{h.subjectName ?? ''} {h.deadline ? `· ${h.deadline}` : ''}</span>
-              </div>
-            ))
+            <ul className="flex flex-col gap-2">
+              {upcomingHomework.map((h) => (
+                <li key={h.id} className="flex items-center justify-between gap-2 rounded-[16px] p-2.5" style={{ background: 'var(--color-card-inset)' }}>
+                  <span className="truncate text-sm font-bold text-[var(--color-ink)]">{h.title}</span>
+                  <span className="shrink-0 text-xs font-semibold text-[var(--color-ink-soft)]">
+                    {h.subjectName ?? ''} {h.deadline ? `· ${h.deadline}` : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

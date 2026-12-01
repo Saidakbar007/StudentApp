@@ -3,6 +3,7 @@ import { DAY_LABELS } from '../../lib/days';
 import { useStore } from '../../store/useStore';
 import type { ScheduleEntry } from '../../types';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 import { ScheduleEntryForm } from './ScheduleEntryForm';
 import { SchedulePhotoModal } from './SchedulePhotoModal';
 
@@ -20,9 +21,12 @@ export function ScheduleView() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="nb-heading text-xl">Расписание</h2>
-        <div className="flex gap-2">
-          <Button onClick={() => setPhotoOpen(true)}>📷 Фото расписания</Button>
+        <h2 className="nb-heading text-xl text-[var(--color-ink)]">Расписание</h2>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setPhotoOpen(true)}>
+            <Icon name="camera" size={16} />
+            Фото расписания
+          </Button>
           <Button
             variant="yellow"
             onClick={() => {
@@ -31,7 +35,8 @@ export function ScheduleView() {
               setFormOpen(true);
             }}
           >
-            + Добавить пару
+            <Icon name="plus" size={16} />
+            Добавить пару
           </Button>
         </div>
       </div>
@@ -39,43 +44,51 @@ export function ScheduleView() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
         {DAY_LABELS.map((label, day) => {
           const entries = schedule.filter((e) => e.day === day).sort((a, b) => a.timeStart.localeCompare(b.timeStart));
+          const isToday = day === TODAY_IDX;
           return (
-            <div key={label} className={`nb-card flex flex-col gap-2 p-3 ${day === TODAY_IDX ? 'border-[var(--color-accent)]' : ''}`}>
-              <h3 className="nb-heading text-xs text-gray-400">{label}</h3>
+            <div
+              key={label}
+              className="nb-card flex flex-col gap-2 p-3"
+              style={isToday ? { boxShadow: '0 0 0 2px var(--color-accent), var(--elev-raised)' } : undefined}
+            >
+              <h3 className="nb-heading text-xs uppercase tracking-wide text-[var(--color-ink-soft)]">{label}</h3>
               {entries.length === 0 ? (
-                <p className="text-xs text-gray-500">Пар нет</p>
+                <p className="text-xs font-semibold text-[var(--color-ink-faint)]">Пар нет</p>
               ) : (
                 entries.map((e) => (
-                  <button
-                    key={e.id}
-                    onClick={() => {
-                      setEditing(e);
-                      setFormOpen(true);
-                    }}
-                    className="nb-card-flat flex flex-col items-start gap-0.5 p-2 text-left text-xs"
-                  >
-                    <span className="font-semibold text-[var(--color-accent)]">
-                      {e.timeStart}–{e.timeEnd}
-                    </span>
-                    <span className="font-semibold">{e.subjectName}</span>
-                    {(e.type || e.room) && (
-                      <span className="text-gray-400">
-                        {[e.type, e.room && `ауд. ${e.room}`].filter(Boolean).join(' · ')}
-                      </span>
-                    )}
-                    {e.note && <span className="text-gray-500 italic">{e.note}</span>}
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      onClick={(evt) => {
-                        evt.stopPropagation();
-                        deleteScheduleEntry(e.id);
+                  <div key={e.id} className="group relative flex flex-col items-start gap-0.5 rounded-[14px] p-2 text-left text-xs" style={{ background: 'var(--color-card-inset)' }}>
+                    <button
+                      onClick={() => {
+                        setEditing(e);
+                        setFormOpen(true);
                       }}
-                      className="self-end text-[10px] text-[var(--color-red)]"
+                      className="flex w-full flex-col items-start gap-0.5 pr-5"
                     >
-                      удалить
-                    </span>
-                  </button>
+                      <span className="font-extrabold tabular-nums text-[var(--color-accent)]">
+                        {e.timeStart}–{e.timeEnd}
+                      </span>
+                      <span className="w-full truncate font-bold text-[var(--color-ink)]" title={e.subjectName}>
+                        {e.subjectName}
+                      </span>
+                      {(e.type || e.room) && (
+                        <span className="w-full truncate font-semibold text-[var(--color-ink-soft)]">
+                          {[e.type, e.room && `ауд. ${e.room}`].filter(Boolean).join(' · ')}
+                        </span>
+                      )}
+                      {e.note && (
+                        <span className="w-full truncate italic text-[var(--color-ink-faint)]" title={e.note}>
+                          {e.note}
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      onClick={() => deleteScheduleEntry(e.id)}
+                      aria-label="Удалить пару"
+                      className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full text-[var(--color-ink-faint)] hover:text-[var(--color-danger)]"
+                    >
+                      <Icon name="close" size={13} />
+                    </button>
+                  </div>
                 ))
               )}
               <button
@@ -84,9 +97,10 @@ export function ScheduleView() {
                   setDefaultDay(day);
                   setFormOpen(true);
                 }}
-                className="text-xs text-gray-500 hover:text-[var(--color-accent)]"
+                className="flex items-center gap-1 self-start text-xs font-bold text-[var(--color-ink-soft)] hover:text-[var(--color-accent)]"
               >
-                + пара
+                <Icon name="plus" size={13} />
+                пара
               </button>
             </div>
           );

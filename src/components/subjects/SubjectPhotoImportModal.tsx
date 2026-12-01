@@ -3,6 +3,7 @@ import { GeminiError, parseSubjectsImage } from '../../lib/gemini';
 import { useStore } from '../../store/useStore';
 import type { GradeValue, ParsedSubjectImport } from '../../types';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 import { useToast } from '../ui/toastContext';
 
@@ -67,26 +68,25 @@ export function SubjectPhotoImportModal({ open, onClose }: { open: boolean; onCl
       wide
     >
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-gray-400">
+        <p className="text-sm font-semibold text-[var(--color-ink-soft)]">
           Загрузи фото тетради/таблицы с предметами и оценками — ИИ попробует распознать список.
         </p>
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="nb-input"
-        />
-        {error && <p className="text-sm font-semibold text-[var(--color-red)]">{error}</p>}
+        <input type="file" accept="image/*" capture="environment" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="nb-input" />
+        {error && (
+          <p className="flex items-center gap-1.5 text-sm font-bold text-[var(--color-danger)]">
+            <Icon name="warning" size={16} />
+            {error}
+          </p>
+        )}
 
         {parsed.length > 0 && (
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-bold text-gray-300">Распознано (можно проверить перед сохранением):</span>
+            <span className="text-sm font-bold text-[var(--color-ink-soft)]">Распознано (можно проверить перед сохранением):</span>
             <ul className="flex flex-col gap-1 text-sm">
               {parsed.map((p, i) => (
-                <li key={i} className="flex items-center justify-between border-b border-[var(--color-border)] py-1">
-                  <span>{p.name}</span>
-                  <span className="text-gray-400">{(p.grades ?? []).join(', ') || '—'}</span>
+                <li key={i} className="flex items-center justify-between rounded-[14px] px-3 py-2 font-semibold" style={{ background: 'var(--color-card-inset)' }}>
+                  <span className="text-[var(--color-ink)]">{p.name}</span>
+                  <span className="text-[var(--color-ink-soft)]">{(p.grades ?? []).join(', ') || '—'}</span>
                 </li>
               ))}
             </ul>
@@ -94,7 +94,14 @@ export function SubjectPhotoImportModal({ open, onClose }: { open: boolean; onCl
         )}
 
         <div className="mt-2 flex justify-end gap-2">
-          <Button onClick={() => { reset(); onClose(); }}>Отмена</Button>
+          <Button
+            onClick={() => {
+              reset();
+              onClose();
+            }}
+          >
+            Отмена
+          </Button>
           {parsed.length === 0 ? (
             <Button variant="yellow" disabled={!file || loading} onClick={handleAnalyze}>
               {loading ? 'Распознаю…' : 'Распознать'}

@@ -1,9 +1,12 @@
+import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { GeminiError, parseQuickAddText } from '../../lib/gemini';
 import { parseQuickAddLocal } from '../../lib/localParser';
 import { useStore } from '../../store/useStore';
 import type { ParsedQuickAddResult } from '../../types';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
+import { GRADE_META } from '../ui/statusMeta';
 import { useToast } from '../ui/toastContext';
 import { VoiceButton } from '../voice/VoiceButton';
 
@@ -93,18 +96,24 @@ export function QuickAddBar() {
   const hasPreview = activeResult.grades.length > 0 || activeResult.homework.length > 0;
 
   return (
-    <div className="nb-card flex flex-col gap-3 p-4">
-      <h3 className="nb-heading text-sm text-gray-400">Быстрая запись голосом или текстом</h3>
+    <div id="quick-add" className="nb-card flex flex-col gap-3 p-4 scroll-mt-4">
+      <div className="flex items-center gap-2">
+        <span className="icon-tile icon-tile-sm" style={{ background: 'var(--tint-violet)', color: 'var(--color-accent)' }}>
+          <Icon name="sparkle" size={14} />
+        </span>
+        <h3 className="nb-heading text-sm text-[var(--color-ink)]">Быстрая запись голосом или текстом</h3>
+      </div>
       <div className="flex gap-2">
         <div className="relative flex-1">
           <input
-            className="nb-input pr-8"
+            id="quick-add-input"
+            className="nb-input pr-9"
             value={text || interim}
             onChange={(e) => {
               setText(e.target.value);
               resetParsed();
             }}
-            placeholder='Например: "По психологии 5 и задали конспект к пятнице"'
+            placeholder='Например: «По психологии 5 и задали конспект к пятнице»'
             onKeyDown={(e) => {
               if (e.key === 'Enter' && hasPreview) handleApply();
             }}
@@ -114,9 +123,9 @@ export function QuickAddBar() {
               type="button"
               onClick={clearAll}
               title="Очистить"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[var(--color-red)]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-faint)] hover:text-[var(--color-danger)]"
             >
-              ✕
+              <Icon name="close" size={16} />
             </button>
           )}
         </div>
@@ -141,37 +150,53 @@ export function QuickAddBar() {
 
       {text && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <Button onClick={handleAiParse} disabled={aiLoading} className="!px-2 !py-1">
-            {aiLoading ? 'Уточняю через ИИ…' : '✨ Уточнить через ИИ'}
+          <Button onClick={handleAiParse} disabled={aiLoading} className="!px-3 !py-1.5 text-xs">
+            <Icon name="sparkle" size={14} />
+            {aiLoading ? 'Уточняю через ИИ…' : 'Уточнить через ИИ'}
           </Button>
-          {aiResult && <span className="text-gray-500">(результат от Gemini)</span>}
+          {aiResult && <span className="font-semibold text-[var(--color-ink-soft)]">(результат от Gemini)</span>}
         </div>
       )}
-      {aiError && <p className="text-xs font-semibold text-[var(--color-red)]">{aiError}</p>}
+      {aiError && (
+        <p className="flex items-center gap-1.5 text-xs font-bold text-[var(--color-danger)]">
+          <Icon name="warning" size={14} />
+          {aiError}
+        </p>
+      )}
 
-      {hasPreview && (
-        <div className="flex flex-col gap-2 border-t border-[var(--color-border)] pt-2">
-          {activeResult.grades.map((g, i) => (
-            <div key={`g-${i}`} className="nb-badge border-[var(--color-green)] text-[var(--color-green)] w-fit">
-              Оценка {g.value} · {g.subjectName}
+      <AnimatePresence>
+        {hasPreview && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="flex flex-col gap-2 overflow-hidden border-t pt-2"
+            style={{ borderColor: 'var(--color-border)' }}
+          >
+            {activeResult.grades.map((g, i) => (
+              <div key={`g-${i}`} className="nb-badge w-fit" style={{ color: GRADE_META[g.value].color }}>
+                Оценка {g.value} · {g.subjectName}
+              </div>
+            ))}
+            {activeResult.homework.map((h, i) => (
+              <div key={`h-${i}`} className="nb-badge w-fit" style={{ color: 'var(--color-amber)' }}>
+                <Icon name="homework" size={14} strokeWidth={2.2} />
+                {h.title} · {h.subjectName}
+                {h.deadline ? ` · до ${h.deadline}` : ''}
+              </div>
+            ))}
+            <div className="flex justify-end gap-2">
+              <Button className="!px-3 !py-1.5 text-xs" onClick={clearAll}>
+                Отмена
+              </Button>
+              <Button variant="yellow" className="!px-3 !py-1.5 text-xs" onClick={handleApply}>
+                Добавить
+              </Button>
             </div>
-          ))}
-          {activeResult.homework.map((h, i) => (
-            <div key={`h-${i}`} className="nb-badge border-[var(--color-yellow)] text-[var(--color-yellow)] w-fit">
-              ДЗ: {h.title} · {h.subjectName}
-              {h.deadline ? ` · до ${h.deadline}` : ''}
-            </div>
-          ))}
-          <div className="flex justify-end gap-2">
-            <Button className="!px-2 !py-1 text-xs" onClick={clearAll}>
-              Отмена
-            </Button>
-            <Button variant="yellow" className="!px-2 !py-1 text-xs" onClick={handleApply}>
-              Добавить
-            </Button>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

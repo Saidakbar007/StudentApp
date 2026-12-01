@@ -35,7 +35,7 @@ export function HomeworkForm({ onClose, homework }: Props) {
     <Modal open onClose={onClose} title={homework ? 'Изменить ДЗ' : 'Новое ДЗ'}>
       <div className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold text-gray-300">Предмет</span>
+          <span className="font-bold text-[var(--color-ink-soft)]">Предмет</span>
           <select className="nb-input" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
             <option value="">— без предмета —</option>
             {subjects.map((s) => (
@@ -46,15 +46,15 @@ export function HomeworkForm({ onClose, homework }: Props) {
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold text-gray-300">Что нужно сделать</span>
+          <span className="font-bold text-[var(--color-ink-soft)]">Что нужно сделать</span>
           <input className="nb-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Конспект, решить задачи…" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold text-gray-300">Дедлайн</span>
+          <span className="font-bold text-[var(--color-ink-soft)]">Дедлайн</span>
           <input type="date" className="nb-input" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold text-gray-300">Заметка (необязательно)</span>
+          <span className="font-bold text-[var(--color-ink-soft)]">Заметка (необязательно)</span>
           <input className="nb-input" value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
         <div className="mt-2 flex justify-end gap-2">

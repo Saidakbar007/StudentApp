@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useVoiceCapture } from '../../lib/speech';
 import type { ParsedQuickAddResult } from '../../types';
+import { Icon } from '../ui/Icon';
 
 interface Props {
   lang: string;
@@ -34,13 +35,13 @@ export function VoiceButton({ lang, geminiApiKey, geminiModel, subjectNames, onR
         title="Голосовой ввод недоступен: браузер не поддерживает распознавание речи, и запись аудио тоже недоступна."
         className="nb-btn !h-11 !w-11 !rounded-full !p-0 opacity-40"
       >
-        🎙️
+        <Icon name="mic" size={18} />
       </button>
     );
   }
 
-  const isBusy = status === 'listening' || status === 'processing';
-  const icon = status === 'processing' ? '⏳' : status === 'listening' ? '⏹️' : '🎙️';
+  const isListening = status === 'listening';
+  const isProcessing = status === 'processing';
   const label =
     status === 'listening'
       ? mode === 'native'
@@ -55,29 +56,35 @@ export function VoiceButton({ lang, geminiApiKey, geminiModel, subjectNames, onR
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={isBusy ? stop : start}
-          disabled={status === 'processing'}
-          className={`nb-btn !h-11 !w-11 !rounded-full !p-0 text-base ${status === 'listening' ? 'nb-btn-red nb-pulse' : 'nb-btn-yellow'}`}
-          aria-pressed={status === 'listening'}
+          onClick={isListening || isProcessing ? stop : start}
+          disabled={isProcessing}
+          className={`nb-btn !h-11 !w-11 !rounded-full !p-0 ${isListening ? 'nb-btn-red nb-listening' : 'nb-btn-yellow'}`}
+          aria-pressed={isListening}
           title={label}
         >
-          {icon}
+          {isProcessing ? (
+            <span className="nb-processing-icon flex">
+              <Icon name="hourglass" size={18} />
+            </span>
+          ) : (
+            <Icon name={isListening ? 'stop' : 'mic'} size={18} />
+          )}
         </button>
-        {status === 'listening' && interim && (
-          <span className="max-w-[12rem] truncate text-xs italic text-gray-400" title={interim}>
+        {isListening && interim && (
+          <span className="max-w-[12rem] truncate text-xs font-semibold italic text-[var(--color-ink-soft)]" title={interim}>
             «{interim}»
           </span>
         )}
       </div>
       {errorMessage && (
         <div className="flex max-w-xs flex-wrap items-center gap-2 text-xs">
-          <span className="font-semibold text-[var(--color-red)]">{errorMessage}</span>
+          <span className="font-bold text-[var(--color-danger)]">{errorMessage}</span>
           {canRetryWithGemini && (
-            <button type="button" onClick={retryWithGemini} className="font-bold text-[var(--color-accent)] underline">
+            <button type="button" onClick={retryWithGemini} className="font-extrabold text-[var(--color-accent)] underline">
               Попробовать через Gemini
             </button>
           )}
-          <button type="button" onClick={reset} className="text-gray-500 underline">
+          <button type="button" onClick={reset} className="font-semibold text-[var(--color-ink-faint)] underline">
             Скрыть
           </button>
         </div>
